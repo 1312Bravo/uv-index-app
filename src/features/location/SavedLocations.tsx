@@ -52,7 +52,6 @@ export function SavedLocations({
   const [isOpen, setIsOpen] = useState(false);
   const [previewOrder, setPreviewOrder] = useState<SavedLocation[] | null>(null);
   const [draggedId, setDraggedId] = useState<string | null>(null);
-  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
   const orderRef = useRef(locations);
   const layoutsRef = useRef(new Map<string, RowLayout>());
   const dragRef = useRef<DragSession | null>(null);
@@ -158,7 +157,6 @@ export function SavedLocations({
     clearPendingDrop();
     draggedIdRef.current = null;
     setDraggedId(null);
-    setDropTargetId(null);
     setPreviewOrder(null);
     onDragStateChangeRef.current(false);
   }
@@ -311,7 +309,6 @@ export function SavedLocations({
                   onDragStart={(event) => startWebDrag(event, id)}
                   onDragOver={(event) => {
                     event.preventDefault();
-                    setDropTargetId(id);
                     const sourceId = draggedIdRef.current;
                     if (!sourceId || sourceId === id) return;
                     const bounds = event.currentTarget.getBoundingClientRect();
@@ -319,11 +316,9 @@ export function SavedLocations({
                     const index = getWebDropIndex(orderRef.current, sourceId, id, afterTarget);
                     if (index >= 0) scheduleDropPreview(sourceId, index);
                   }}
-                  onDragLeave={() => setDropTargetId(null)}
                   onDrop={(event) => dropOnWebRow(event, id)}
                   onDragEnd={finishWebDrag}
                   style={{
-                    backgroundColor: dropTargetId === id ? 'rgba(130, 118, 101, 0.08)' : 'transparent',
                     borderRadius: 8,
                     boxShadow: isDragged ? '0 4px 12px rgba(0, 0, 0, 0.14)' : 'none',
                     cursor: isDragged ? 'grabbing' : 'grab',
