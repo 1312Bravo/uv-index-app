@@ -27,6 +27,9 @@ type Props = {
 
 type RowLayout = { y: number; height: number };
 type DragSession = { id: string; startCenter: number };
+type PendingDrop = { id: string; index: number };
+
+const REORDER_HOVER_DELAY_MS = 320;
 
 function moveLocation(locations: SavedLocation[], id: string, toIndex: number) {
   const fromIndex = locations.findIndex((saved) => getSavedLocationId(saved.location) === id);
@@ -54,6 +57,8 @@ export function SavedLocations({
   const layoutsRef = useRef(new Map<string, RowLayout>());
   const dragRef = useRef<DragSession | null>(null);
   const draggedIdRef = useRef<string | null>(null);
+  const pendingDropRef = useRef<PendingDrop | null>(null);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const panResponderGrantedRef = useRef(false);
   const suppressNextPressRef = useRef(false);
   const onDragStateChangeRef = useRef(onDragStateChange);
@@ -68,9 +73,42 @@ export function SavedLocations({
     setPreviewOrder(next);
   }
 
+  function clearPendingDrop() {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+    pendingDropRef.current = null;
+  }
+
+  function scheduleDropPreview(id: string, index: number) {
+    const order = orderRef.current;
+    const currentIndex = order.findIndex((saved) => getSavedLocationId(saved.location) === id);
+    if (currentIndex === index) {
+      clearPendingDrop();
+      return;
+    }
+
+    if (pendingDropRef.current?.id === id && pendingDropRef.current.index === index) return;
+
+    clearPendingDrop();
+    pendingDropRef.current = { id, index };
+    hoverTimerRef.current = setTimeout(() => {
+      const pending = pendingDropRef.current;
+      if (!pending || draggedIdRef.current !== pending.id) return;
+      updatePreview(moveLocation(orderRef.current, pending.id, pending.index));
+      clearPendingDrop();
+    }, REORDER_HOVER_DELAY_MS);
+  }
+
+  function getWebDropIndex(order: SavedLocation[], sourceId: string, targetId: string, afterTarget: boolean) {
+    const withoutSource = order.filter((saved) => getSavedLocationId(saved.location) !== sourceId);
+    const targetIndex = withoutSource.findIndex((saved) => getSavedLocationId(saved.location) === targetId);
+    return targetIndex < 0 ? -1 : targetIndex + (afterTarget ? 1 : 0);
+  }
+
   function finishNativeDrag(shouldSave: boolean) {
     const drag = dragRef.current;
     const next = orderRef.current;
+    clearPendingDrop();
     dragRef.current = null;
     panResponderGrantedRef.current = false;
     setDraggedId(null);
@@ -94,8 +132,7 @@ export function SavedLocations({
         const layout = layoutsRef.current.get(id);
         return layout && layout.y + layout.height / 2 < pointerCenter ? count + 1 : count;
       }, 0);
-      const next = moveLocation(order, drag.id, toIndex);
-      if (next !== order) updatePreview(next);
+      scheduleDropPreview(drag.id, toIndex);
     },
     onPanResponderRelease: () => finishNativeDrag(true),
     onPanResponderTerminate: () => finishNativeDrag(false),
@@ -118,9 +155,11 @@ export function SavedLocations({
   }
 
   function finishWebDrag() {
+    clearPendingDrop();
     draggedIdRef.current = null;
     setDraggedId(null);
     setDropTargetId(null);
+    setPreviewOrder(null);
     onDragStateChangeRef.current(false);
   }
 
@@ -128,6 +167,7 @@ export function SavedLocations({
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', id);
     draggedIdRef.current = id;
+    updatePreview(locations);
     setDraggedId(id);
     onDragStateChangeRef.current(true);
   }
@@ -135,13 +175,16 @@ export function SavedLocations({
   function dropOnWebRow(event: DragEvent<HTMLDivElement>, targetId: string) {
     event.preventDefault();
     const sourceId = draggedIdRef.current || event.dataTransfer.getData('text/plain');
-    if (!sourceId || sourceId === targetId) return;
+    if (!sourceId) return;
 
-    const targetIndex = locations.findIndex((saved) => getSavedLocationId(saved.location) === targetId);
+    const order = orderRef.current;
     const bounds = event.currentTarget.getBoundingClientRect();
     const afterTarget = event.clientY > bounds.top + bounds.height / 2;
-    const nextIndex = targetIndex + (afterTarget ? 1 : 0);
-    onReorderRef.current(moveLocation(locations, sourceId, nextIndex));
+    const nextIndex = getWebDropIndex(order, sourceId, targetId, afterTarget);
+    const next = nextIndex < 0 ? order : moveLocation(order, sourceId, nextIndex);
+    clearPendingDrop();
+    updatePreview(next);
+    onReorderRef.current(next);
   }
 
   const shownLocations = previewOrder ?? locations;
@@ -265,6 +308,12 @@ export function SavedLocations({
                   onDragOver={(event) => {
                     event.preventDefault();
                     setDropTargetId(id);
+                    const sourceId = draggedIdRef.current;
+                    if (!sourceId || sourceId === id) return;
+                    const bounds = event.currentTarget.getBoundingClientRect();
+                    const afterTarget = event.clientY > bounds.top + bounds.height / 2;
+                    const index = getWebDropIndex(orderRef.current, sourceId, id, afterTarget);
+                    if (index >= 0) scheduleDropPreview(sourceId, index);
                   }}
                   onDragLeave={() => setDropTargetId(null)}
                   onDrop={(event) => dropOnWebRow(event, id)}
