@@ -52,5 +52,16 @@ export function useSavedLocations() {
     void storeSavedLocations(next).catch(() => {});
   }
 
-  return { isLoaded, locations, removeLocation, saveLocation };
+  function reorderLocations(next: SavedLocation[]) {
+    if (next.length !== locationsRef.current.length) return;
+    const nextIds = next.map((saved) => getSavedLocationId(saved.location));
+    const currentIds = locationsRef.current.map((saved) => getSavedLocationId(saved.location));
+    if (nextIds.every((id, index) => id === currentIds[index])) return;
+
+    locationsRef.current = next;
+    setLocations(next);
+    void storeSavedLocations(next).catch(() => {});
+  }
+
+  return { isLoaded, locations, removeLocation, reorderLocations, saveLocation };
 }

@@ -29,6 +29,7 @@ export function UvScoutApp() {
   const isWideWeb = Platform.OS === 'web' && width >= 760;
   const [location, setLocation] = useState<SelectedLocation | null>(null);
   const [isMapInteracting, setIsMapInteracting] = useState(false);
+  const [isSavedLocationDragging, setIsSavedLocationDragging] = useState(false);
   const [timePlan, setTimePlan] = useState<TimePlan | null>(null);
   const [chartSelection, setChartSelection] = useState<ChartSelectedTimeRange | null>(null);
   const [pendingChartStart, setPendingChartStart] = useState<PendingOutingChartStart | null>(null);
@@ -37,6 +38,7 @@ export function UvScoutApp() {
     isLoaded: savedLocationsLoaded,
     locations: savedLocations,
     removeLocation: removeSavedLocation,
+    reorderLocations: reorderSavedLocations,
     saveLocation,
   } = useSavedLocations();
   const isLocationSaved = location
@@ -87,7 +89,7 @@ export function UvScoutApp() {
       <ScrollView
         contentContainerStyle={[styles.content, isWideWeb && styles.webContent]}
         keyboardShouldPersistTaps="handled"
-        scrollEnabled={!isMapInteracting}
+        scrollEnabled={!isMapInteracting && !isSavedLocationDragging}
       >
         <View style={styles.header}>
           <Text style={[styles.title, fontsLoaded && styles.fruktur]}>
@@ -130,6 +132,8 @@ export function UvScoutApp() {
           <LocationPicker
             onMapInteractionChange={setIsMapInteracting}
             onRemoveSavedLocation={removeSavedLocation}
+            onReorderSavedLocations={reorderSavedLocations}
+            onSavedLocationDragChange={setIsSavedLocationDragging}
             onSelect={(selectedLocation) => {
               setLocation(selectedLocation);
               setChartSelection(null);

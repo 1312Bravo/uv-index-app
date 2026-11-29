@@ -36,6 +36,8 @@ type Props = {
   savedLocations: SavedLocation[];
   savedLocationsLoaded: boolean;
   onRemoveSavedLocation: (location: SelectedLocation) => void;
+  onReorderSavedLocations: (locations: SavedLocation[]) => void;
+  onSavedLocationDragChange: (isDragging: boolean) => void;
 };
 
 export function LocationPicker({
@@ -44,6 +46,8 @@ export function LocationPicker({
   savedLocations,
   savedLocationsLoaded,
   onRemoveSavedLocation,
+  onReorderSavedLocations,
+  onSavedLocationDragChange,
 }: Props) {
   const { width } = useWindowDimensions();
   const isWideWeb = Platform.OS === 'web' && width >= 760;
@@ -378,7 +382,9 @@ export function LocationPicker({
             <SavedLocations
               isLoaded={savedLocationsLoaded}
               locations={savedLocations}
+              onDragStateChange={onSavedLocationDragChange}
               onRemove={onRemoveSavedLocation}
+              onReorder={onReorderSavedLocations}
               onSelect={selectLocationFromSavedList}
             />
 

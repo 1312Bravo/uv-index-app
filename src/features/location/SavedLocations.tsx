@@ -1,5 +1,13 @@
-import { useState } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import type { DragEvent } from 'react';
+import {
+  PanResponder,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import type { SelectedLocation } from '../../domain/location/locationTypes';
 import type { SavedLocation } from '../../domain/location/savedLocationTypes';
@@ -11,12 +19,133 @@ import { getSavedLocationId } from './useSavedLocations';
 type Props = {
   onSelect: (location: SelectedLocation) => void;
   onRemove: (location: SelectedLocation) => void;
+  onReorder: (locations: SavedLocation[]) => void;
+  onDragStateChange: (isDragging: boolean) => void;
   locations: SavedLocation[];
   isLoaded: boolean;
 };
 
-export function SavedLocations({ isLoaded, locations, onRemove, onSelect }: Props) {
+type RowLayout = { y: number; height: number };
+type DragSession = { id: string; startCenter: number };
+
+function moveLocation(locations: SavedLocation[], id: string, toIndex: number) {
+  const fromIndex = locations.findIndex((saved) => getSavedLocationId(saved.location) === id);
+  if (fromIndex < 0 || fromIndex === toIndex) return locations;
+
+  const next = [...locations];
+  const [moved] = next.splice(fromIndex, 1);
+  next.splice(Math.max(0, Math.min(toIndex, next.length)), 0, moved);
+  return next;
+}
+
+export function SavedLocations({
+  isLoaded,
+  locations,
+  onDragStateChange,
+  onRemove,
+  onReorder,
+  onSelect,
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
+  const [previewOrder, setPreviewOrder] = useState<SavedLocation[] | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null);
+  const orderRef = useRef(locations);
+  const layoutsRef = useRef(new Map<string, RowLayout>());
+  const dragRef = useRef<DragSession | null>(null);
+  const draggedIdRef = useRef<string | null>(null);
+  const panResponderGrantedRef = useRef(false);
+  const suppressNextPressRef = useRef(false);
+  const onDragStateChangeRef = useRef(onDragStateChange);
+  const onReorderRef = useRef(onReorder);
+
+  orderRef.current = previewOrder ?? locations;
+  onDragStateChangeRef.current = onDragStateChange;
+  onReorderRef.current = onReorder;
+
+  function updatePreview(next: SavedLocation[]) {
+    orderRef.current = next;
+    setPreviewOrder(next);
+  }
+
+  function finishNativeDrag(shouldSave: boolean) {
+    const drag = dragRef.current;
+    const next = orderRef.current;
+    dragRef.current = null;
+    panResponderGrantedRef.current = false;
+    setDraggedId(null);
+    setPreviewOrder(null);
+    onDragStateChangeRef.current(false);
+    if (shouldSave && drag) onReorderRef.current(next);
+  }
+
+  const panResponder = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: () => dragRef.current !== null,
+    onMoveShouldSetPanResponderCapture: () => dragRef.current !== null,
+    onPanResponderGrant: () => { panResponderGrantedRef.current = true; },
+    onPanResponderMove: (_, gesture) => {
+      const drag = dragRef.current;
+      if (!drag) return;
+      const pointerCenter = drag.startCenter + gesture.dy;
+      const order = orderRef.current;
+      const toIndex = order.reduce((count, saved) => {
+        const id = getSavedLocationId(saved.location);
+        if (id === drag.id) return count;
+        const layout = layoutsRef.current.get(id);
+        return layout && layout.y + layout.height / 2 < pointerCenter ? count + 1 : count;
+      }, 0);
+      const next = moveLocation(order, drag.id, toIndex);
+      if (next !== order) updatePreview(next);
+    },
+    onPanResponderRelease: () => finishNativeDrag(true),
+    onPanResponderTerminate: () => finishNativeDrag(false),
+    onPanResponderTerminationRequest: () => false,
+  }), []);
+
+  function beginNativeDrag(id: string) {
+    if (locations.length < 2) return;
+    const order = orderRef.current;
+    const layout = layoutsRef.current.get(id);
+    if (!layout) return;
+
+    dragRef.current = { id, startCenter: layout.y + layout.height / 2 };
+    panResponderGrantedRef.current = false;
+    suppressNextPressRef.current = true;
+    draggedIdRef.current = id;
+    setDraggedId(id);
+    updatePreview(order);
+    onDragStateChangeRef.current(true);
+  }
+
+  function finishWebDrag() {
+    draggedIdRef.current = null;
+    setDraggedId(null);
+    setDropTargetId(null);
+    onDragStateChangeRef.current(false);
+  }
+
+  function startWebDrag(event: DragEvent<HTMLDivElement>, id: string) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', id);
+    draggedIdRef.current = id;
+    setDraggedId(id);
+    onDragStateChangeRef.current(true);
+  }
+
+  function dropOnWebRow(event: DragEvent<HTMLDivElement>, targetId: string) {
+    event.preventDefault();
+    const sourceId = draggedIdRef.current || event.dataTransfer.getData('text/plain');
+    if (!sourceId || sourceId === targetId) return;
+
+    const targetIndex = locations.findIndex((saved) => getSavedLocationId(saved.location) === targetId);
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const afterTarget = event.clientY > bounds.top + bounds.height / 2;
+    const nextIndex = targetIndex + (afterTarget ? 1 : 0);
+    onReorderRef.current(moveLocation(locations, sourceId, nextIndex));
+  }
+
+  const shownLocations = previewOrder ?? locations;
+  const nativePanHandlers = Platform.OS === 'web' ? {} : panResponder.panHandlers;
 
   return (
     <View style={styles.section}>
@@ -69,7 +198,7 @@ export function SavedLocations({ isLoaded, locations, onRemove, onSelect }: Prop
       )}
 
       {isOpen && (
-        <View style={styles.body}>
+        <View style={styles.body} {...nativePanHandlers}>
           <View style={styles.bodyDivider} />
           {locations.length === 0 && (
             <Text style={styles.empty}>
@@ -79,18 +208,39 @@ export function SavedLocations({ isLoaded, locations, onRemove, onSelect }: Prop
             </Text>
           )}
 
-          {locations.map((savedLocation, index) => (
-            <View key={getSavedLocationId(savedLocation.location)}>
-              <View style={styles.row}>
+          {shownLocations.map((savedLocation, index) => {
+            const id = getSavedLocationId(savedLocation.location);
+            const isDragged = draggedId === id;
+            const row = (
+              <View style={[styles.row, isDragged && styles.draggedRow]}>
                 <Pressable
+                  accessibilityHint={Platform.OS === 'web'
+                    ? 'Drag this row to change its order'
+                    : 'Long press and drag to change its order'}
                   accessibilityRole="button"
-                  onPress={() => onSelect(savedLocation.location)}
-                  style={({ pressed }) => [styles.selectButton, pressed && styles.pressed]}
+                  onLongPress={Platform.OS === 'web' ? undefined : () => beginNativeDrag(id)}
+                  delayLongPress={350}
+                  onPressIn={() => { suppressNextPressRef.current = false; }}
+                  onTouchEnd={() => {
+                    if (dragRef.current?.id === id && !panResponderGrantedRef.current) {
+                      finishNativeDrag(false);
+                    }
+                  }}
+                  onPress={() => {
+                    if (suppressNextPressRef.current) {
+                      suppressNextPressRef.current = false;
+                      return;
+                    }
+                    onSelect(savedLocation.location);
+                  }}
+                  style={styles.selectButton}
                 >
                   <Text numberOfLines={1} style={styles.locationName}>
                     {savedLocation.name}
                   </Text>
-                  <Text style={styles.coordinates}>{formatLocationCoordinates(savedLocation.location)}</Text>
+                  <Text style={styles.coordinates}>
+                    {formatLocationCoordinates(savedLocation.location)}
+                  </Text>
                 </Pressable>
                 <Pressable
                   accessibilityLabel={`Remove ${savedLocation.name} from saved locations`}
@@ -102,9 +252,53 @@ export function SavedLocations({ isLoaded, locations, onRemove, onSelect }: Prop
                   <Text style={styles.removeText}>×</Text>
                 </Pressable>
               </View>
-              {index < locations.length - 1 && <View style={styles.rowDivider} />}
-            </View>
-          ))}
+            );
+            const divider = index < shownLocations.length - 1 && <View style={styles.rowDivider} />;
+
+            if (Platform.OS === 'web') {
+              return (
+                <div
+                  aria-label={`${savedLocation.name}, drag to reorder`}
+                  key={id}
+                  draggable
+                  onDragStart={(event) => startWebDrag(event, id)}
+                  onDragOver={(event) => {
+                    event.preventDefault();
+                    setDropTargetId(id);
+                  }}
+                  onDragLeave={() => setDropTargetId(null)}
+                  onDrop={(event) => dropOnWebRow(event, id)}
+                  onDragEnd={finishWebDrag}
+                  style={{
+                    backgroundColor: dropTargetId === id ? 'rgba(130, 118, 101, 0.08)' : 'transparent',
+                    borderRadius: 8,
+                    boxShadow: isDragged ? '0 4px 12px rgba(0, 0, 0, 0.14)' : 'none',
+                    cursor: isDragged ? 'grabbing' : 'grab',
+                    opacity: isDragged ? 0.86 : 1,
+                    transform: isDragged ? 'scale(1.02)' : 'scale(1)',
+                    transition: 'transform 120ms ease, box-shadow 120ms ease',
+                    width: '100%',
+                  }}
+                >
+                  {row}
+                  {divider}
+                </div>
+              );
+            }
+
+            return (
+              <View
+                key={id}
+                onLayout={(event) => {
+                  const { y, height } = event.nativeEvent.layout;
+                  layoutsRef.current.set(id, { y, height });
+                }}
+              >
+                {row}
+                {divider}
+              </View>
+            );
+          })}
         </View>
       )}
     </View>
@@ -151,6 +345,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     marginHorizontal: 4,
+  },
+  draggedRow: {
+    backgroundColor: uiColors.page,
+    borderRadius: 8,
+    elevation: 4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    transform: [{ scale: 1.02 }],
+    zIndex: 2,
   },
   rowDivider: {
     alignSelf: 'center',
