@@ -166,6 +166,10 @@ export function SavedLocations({
   function startWebDrag(event: DragEvent<HTMLDivElement>, id: string) {
     event.dataTransfer.effectAllowed = 'move';
     event.dataTransfer.setData('text/plain', id);
+    const transparentDragImage = document.createElement('canvas');
+    transparentDragImage.width = 1;
+    transparentDragImage.height = 1;
+    event.dataTransfer.setDragImage(transparentDragImage, 0, 0);
     draggedIdRef.current = id;
     updatePreview(locations);
     setDraggedId(id);
