@@ -5,7 +5,7 @@ Use this page as the central place to find the links shared with testers.
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--xg4uaqcxk4.expo.app>
+- Latest deployment: <https://uvscout--i4opswvc8x.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
@@ -47,6 +47,11 @@ drop order after a short delay, before the user releases the row. This web
 update was published on 29 November 2026 from source commit `de853c4`. The web
 deployment is `xg4uaqcxk4`.
 
+Desktop saved-location dragging no longer displays a pointer-following browser
+ghost. The row stays in its list position until a hover pause previews the new
+slot. This web update was published on 29 November 2026 from source commit
+`4d399e3`. The web deployment is `i4opswvc8x`.
+
 The Plan an Outing AQI range summary is small again, while the audience advice
 remains larger. A new small meaning line follows the highest category reached.
 This was published on 15 November 2026 from source commit `46ec642`. The web
@@ -83,7 +88,12 @@ then-current app and icon background (`#F5F2EC`).
 - Latest APK build (version code 4): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/8ade2912-0fe2-421d-b60a-2c0258cc7c02>
 - APK download: <https://expo.dev/artifacts/eas/jZv6HjuB206_cUWAjKFB5-HNcC15xx8DmCxtvDeYygc.apk>
 - Light-background icon build (version code 3): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/0d8ab723-1fed-4f1f-a378-e09dbff59f2a>
-- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/9cdc32b2-ae8d-44d5-92cd-78d3898cae59>
+- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/e228ae64-eb98-4f0e-a9bc-1417afb8ca33>
+
+The 29 November 2026 `preview` OTA update keeps the saved-location row in its
+discrete hover-preview position until release. It was published from source
+commit `4d399e3` with runtime `1.0.0`. Update group
+`e228ae64-eb98-4f0e-a9bc-1417afb8ca33` uses channel `preview`.
 
 The 29 November 2026 `preview` OTA update previews the saved-location drop
 position after the user pauses briefly over a new slot. It was published from
