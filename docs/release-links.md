@@ -5,7 +5,7 @@ Use this page as the central place to find the links shared with testers.
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--i4opswvc8x.expo.app>
+- Latest deployment: <https://uvscout--g7vzbcl8tg.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
@@ -51,6 +51,10 @@ Desktop saved-location dragging no longer displays a pointer-following browser
 ghost. The row stays in its list position until a hover pause previews the new
 slot. This web update was published on 29 November 2026 from source commit
 `4d399e3`. The web deployment is `i4opswvc8x`.
+
+Removed the gray hover highlight from other saved-location rows during desktop
+dragging. This web update was published on 29 November 2026 from source commit
+`dbed73a`. The web deployment is `g7vzbcl8tg`.
 
 The Plan an Outing AQI range summary is small again, while the audience advice
 remains larger. A new small meaning line follows the highest category reached.
