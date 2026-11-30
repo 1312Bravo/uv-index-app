@@ -68,6 +68,27 @@ continues to show the selected forward-hour window for instantaneous weather
 readings. This lets the final UV sample be included without implying that a
 temperature or cloud reading timestamped after the outing is part of it.
 
-UV Outlook custom-time smoothing remains a separate issue for review. Its
-comment now records the correct source meaning, but its behavior was not
-changed in this outing fix.
+## UV Outlook interval correction, 2026-11-30
+
+Source-backed: the Open-Meteo Forecast API parameter table was checked again
+on 2026-11-30. It still defines hourly `uv_index` as the preceding-hour mean.
+The documentation has no publication version shown. Existing attribution and
+licensing requirements remain recorded in [the source register](data-sources.md).
+
+Product choice: custom-time UV now uses the full hourly mean for the interval
+containing the selected time, instead of interpolating between hourly means.
+`src/domain/forecast/getUvForecastAtTime.ts` returns the original `hourlyUv`
+and interval boundaries in Unix seconds. Intervals include their start and
+exclude their end, so both 12:00 and 12:30 use the 12:00-13:00 mean returned at
+13:00. A missing endpoint means that interval is unavailable. No values are
+invented across gaps or after the final source endpoint.
+
+`HourlyUvGuidance.tsx` labels the result as an hourly average with its local
+date/time period. `HourlyUvChart.tsx` highlights and scrolls to that source
+endpoint. Tapping its bar selects the earliest available future half-hour
+choice within that interval. Weather keeps its separate containing-hour record
+and displayed timestamp. Now retains the provider's current estimate.
+
+This selects a forecast interval average, not a measurement or an instantaneous
+prediction at the chosen minute. It does not establish variation within the
+hour. Existing outing calculations and protection thresholds are unchanged.

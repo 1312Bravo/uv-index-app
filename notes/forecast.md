@@ -56,20 +56,22 @@ attribution, and limitations.
   time remains in the shared location summary. Choosing Custom time reveals one
   compact scrollable list of future half-hour slots, with Today and Tomorrow
   labels inside the list. The selected custom time is centered above the list
-  and shows the full local weekday, date, and time. On the hour, a custom
-  reading uses Open-Meteo's hourly UV value. At the half hour, UV Scout
-  estimates UV halfway between adjacent hourly values. The last half-hour slot
-  is unavailable when no next
-  hourly value is returned. The cloud reminder uses cloud cover from the hour
+  and shows the full local weekday, date, and time. Custom readings use the
+  preceding-hour UV mean whose interval contains the selected time, without
+  interpolation. Both 12:00 and 12:30 use the 12:00-13:00 mean timestamped 13:00.
+  Show that hourly period below the forecast heading. Intervals include their
+  start and exclude their end. Choices at or after the final UV endpoint are
+  unavailable. The cloud reminder uses cloud cover from the hour
   containing the choice. The chart keeps the original hourly values, highlights
-  the containing hour, and moves the sun or moon icon to the selected time.
-  Earlier bins remain context only. Half-hour readings are labeled approximate.
+  the UV interval's endpoint bar, and moves the sun or moon icon to the selected time.
+  Tapping a UV bar selects the first future half-hour choice in its interval.
+  Earlier intervals remain context only. See [the timing review](uv-hourly-timing-review.md).
   The section assumes no outing duration. The service prefers Open-Meteo
   `current` model values in the Now bin and falls back to the current hourly value
   when a current field is unavailable. Label Open-Meteo's `current.time` as the
   latest estimate beside the Now reading, in the selected location's time zone,
   when available. This is the model value's time, not the live clock. Future
-  selections use hourly forecast values or the half-hour estimate described above.
+  selections use the hourly interval means described above.
   The open outlook refetches at each
   15-minute clock slot; this is a refresh choice, not a claim that the forecast
   is an observation. Cloud cover can add a reminder at elevated UV but does not

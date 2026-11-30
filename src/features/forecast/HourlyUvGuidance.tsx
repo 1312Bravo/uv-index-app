@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import type { HourlyUvGuidance as HourlyUvGuidanceResult } from '../../domain/guidance/getHourlyUvGuidance';
 import type { CurrentAirQuality as CurrentAirQualityReading } from '../../domain/airQuality/airQualityTypes';
 import type { LocationCoordinates } from '../../domain/location/locationTypes';
+import { getLocalDateKey } from '../../domain/daylight/getDaylightEvents';
 import { uiColors } from '../../ui/visualStyle';
 import { CurrentAirQuality } from '../airQuality/CurrentAirQuality';
 import { WeatherMetrics } from './WeatherMetrics';
@@ -33,7 +34,7 @@ export function HourlyUvGuidance({
   estimateTime,
   forecastHourTime,
   isCurrent,
-  isInterpolated,
+  uvPeriod,
   timezone,
   currentAirQuality,
   currentWeather,
@@ -43,7 +44,7 @@ export function HourlyUvGuidance({
   estimateTime: number | null;
   forecastHourTime: number;
   isCurrent: boolean;
-  isInterpolated: boolean;
+  uvPeriod?: { start: number; end: number };
   timezone: string;
   currentAirQuality?: {
     airQuality: CurrentAirQualityReading | null;
@@ -84,7 +85,12 @@ export function HourlyUvGuidance({
       </Text>
       {!isCurrent && (
         <Text style={styles.estimateTime}>
-          {isInterpolated ? 'Approx. UV for ' : 'Forecast for '}{formatForecastTime(forecastHourTime, timezone)}
+          {uvPeriod
+            ? `Hourly average for ${formatForecastTime(uvPeriod.start, timezone)} - ${
+              getLocalDateKey(uvPeriod.start, timezone) === getLocalDateKey(uvPeriod.end, timezone)
+                ? formatEstimateTime(uvPeriod.end, timezone)
+                : formatForecastTime(uvPeriod.end, timezone)}`
+            : `Forecast for ${formatForecastTime(forecastHourTime, timezone)}`}
         </Text>
       )}
       <View style={styles.reading}>

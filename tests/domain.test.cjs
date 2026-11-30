@@ -3,6 +3,7 @@ const { test } = require('node:test');
 
 const domainBuild = '../node_modules/.cache/uv-scout-domain-tests/domain';
 const { getUvForecastAtTime } = require(`${domainBuild}/forecast/getUvForecastAtTime.js`);
+const { getOutlookTimeSlots } = require('../node_modules/.cache/uv-scout-domain-tests/features/forecast/getOutlookTimeSlots.js');
 const { getHourlyUvGuidance } = require(`${domainBuild}/guidance/getHourlyUvGuidance.js`);
 const { getUvScoutInsight } = require(`${domainBuild}/guidance/getUvScoutInsight.js`);
 const { getWhoGuidanceTable } = require(`${domainBuild}/guidance/getWhoGuidance.js`);
@@ -72,20 +73,43 @@ function hour(time, uv, overrides = {}) {
   };
 }
 
-test('half-hour UV is estimated between adjacent hourly forecasts', () => {
+test('custom-time UV uses the containing preceding-hour mean, including exact boundaries', () => {
   const hours = [
     hour(0, 9, { hourlyUv: 2 }),
     hour(3600, 4, { hourlyUv: 4 }),
   ];
 
-  assert.deepEqual(getUvForecastAtTime(hours, 0), { uv: 2, interpolated: false });
-  assert.deepEqual(getUvForecastAtTime(hours, 1800), { uv: 3, interpolated: true });
+  assert.deepEqual(getUvForecastAtTime(hours, -1800), { uv: 2, periodStart: -3600, periodEnd: 0 });
+  assert.deepEqual(getUvForecastAtTime(hours, 0), { uv: 4, periodStart: 0, periodEnd: 3600 });
+  assert.deepEqual(getUvForecastAtTime(hours, 1800), { uv: 4, periodStart: 0, periodEnd: 3600 });
+  assert.deepEqual(getUvForecastAtTime(hours, 3599), { uv: 4, periodStart: 0, periodEnd: 3600 });
+  assert.equal(getUvForecastAtTime(hours, 3600), null);
   assert.match(getHourlyUvGuidance(getUvForecastAtTime(hours, 1800).uv, null).actions.join(' '), /SPF 30\+/);
 });
 
-test('half-hour UV is unavailable without the following hourly forecast', () => {
+test('custom-time UV leaves missing intervals and forecast edges unavailable', () => {
+  assert.equal(getUvForecastAtTime([hour(0, 2)], -3601), null);
   assert.equal(getUvForecastAtTime([hour(0, 2)], 1800), null);
   assert.equal(getUvForecastAtTime([hour(0, 2), hour(7200, 4)], 1800), null);
+  assert.deepEqual(getUvForecastAtTime([hour(0, 2), hour(7200, 4)], 3600), {
+    uv: 4, periodStart: 3600, periodEnd: 7200,
+  });
+});
+
+test('custom-time choices require both a covered UV interval and a weather record', () => {
+  const hours = [hour(0, 2), hour(3600, 4), hour(7200, 1)];
+  assert.deepEqual(getOutlookTimeSlots(hours, 'UTC', 1).map(({ time }) => time), [1800, 3600, 5400]);
+  assert.deepEqual(getOutlookTimeSlots([hour(0, 2), hour(7200, 4)], 'UTC', 1), []);
+});
+
+test('midnight custom-time UV uses the following local hour and keeps the last covered half-hour', () => {
+  const start = Date.parse('2026-11-30T22:00:00Z') / 1000;
+  const hours = [hour(start, 2), hour(start + 3600, 4), hour(start + 7200, 6)];
+  const midnight = start + 3600; // Midnight in Ljubljana, UTC+1.
+  assert.deepEqual(getUvForecastAtTime(hours, midnight), {
+    uv: 6, periodStart: midnight, periodEnd: midnight + 3600,
+  });
+  assert.equal(getOutlookTimeSlots(hours, 'Europe/Ljubljana', start * 1000).at(-1).time, midnight + 1800);
 });
 
 function forecast(hours) {

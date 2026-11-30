@@ -175,9 +175,11 @@ different action threshold. The displayed category still rounds the UV value
 to a whole number.
 `src/features/forecast/HourlyUvGuidance.tsx` renders the result above the
 hourly chart. The Now bin uses the provider's current model estimate when
-available. Custom times on the hour use hourly forecast values; half-hour UV
-is estimated by `src/domain/forecast/getUvForecastAtTime.ts` between adjacent
-hourly values. Custom-time weather shows the timestamp of the actual hourly
+available. `src/domain/forecast/getUvForecastAtTime.ts` selects the preceding-hour
+UV mean containing a custom time and returns `uv`, `periodStart`, and `periodEnd`
+(Unix seconds). Intervals include their start and exclude their end. There is
+no interpolation or extrapolation across missing intervals. The forecast label
+shows that period and the chart highlights its endpoint bar. Custom-time weather shows the timestamp of the actual hourly
 weather record, which can be earlier than the selected half-hour UV time.
 Its precipitation amount and chance refer to the hour preceding that weather
 timestamp. Both the open outlook and the outing forecast refresh every 15

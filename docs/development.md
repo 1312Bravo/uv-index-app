@@ -7,9 +7,10 @@ horizontally scrollable UV chart with cloud cover, temperature, precipitation,
 and wind context. The UV reading defaults to Now. Choose Custom time to open
 one list of future half-hour slots; Today and Tomorrow appear within the list.
 The selected choice shows the full local date and time, centered above the list.
-On the hour, the reading uses Open-Meteo's hourly UV forecast. Half-hour UV is
-estimated between adjacent hourly values and labeled approximate. The chart
-still shows the original hourly values. Exact local time remains in the shared
+Custom-time UV uses the hourly mean covering that time and shows its period.
+For example, 12:00 and 12:30 both use the 12:00-13:00 average, timestamped 13:00
+by Open-Meteo. The chart highlights that endpoint bar. Available choices stop
+before the final UV endpoint. Exact local time remains in the shared
 location summary.
 The first page keeps this overview focused. Use the **Plan an Outing** tab to
 open the planner, which supports Now or a scheduled start, duration presets

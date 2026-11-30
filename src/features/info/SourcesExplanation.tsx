@@ -26,7 +26,7 @@ export function SourcesExplanation() {
   return (
     <View style={styles.list}>
       <SourceItem
-        text="Open-Meteo supplies UV and weather forecasts. UV Scout calculates outing summaries and estimates selected half-hour UV values between hourly forecasts. Even Current UV is a model estimate, not a measurement at your location."
+        text="Open-Meteo supplies UV and weather forecasts. UV Scout calculates outing summaries. Custom-time UV shows the forecast hourly average for the interval containing your selected time. Chart UV labels mark the end of each preceding-hour average. Even Current UV is a model estimate, not a measurement at your location."
         links={[
           { label: 'Open-Meteo forecast data', url: 'https://open-meteo.com/en/docs' },
           { label: 'Data licence: CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' },

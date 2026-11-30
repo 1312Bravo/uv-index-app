@@ -56,8 +56,8 @@ helps people plan outdoor time around the current and forecast UV index.
 - Outing UV readings are means of the preceding hour: 12:00 covers 11:00-12:00.
   Maximum, average, coverage, and protection windows use those intervals and
   the original hourly UV, with partial-hour weighting. Temperature, cloud cover,
-  and wind retain their separate forward-hour approximation. UV Outlook's
-  custom-time smoothing needs a separate review against the provider definition.
+  and wind retain their separate forward-hour approximation. UV Outlook custom
+  times use the hourly UV interval containing the selected time, without interpolation.
   The guidance names the full interval of the highest hourly UV mean, matching
   the compact chart's interval-end label.
 - Keep decimal UV category rounding as agreed, with five display levels: Low,
@@ -111,8 +111,9 @@ helps people plan outdoor time around the current and forecast UV index.
   alternate choice above the UV reading and opens one compact list of future
   half-hour slots through tomorrow, with day labels inside the list. The selected
   time is centered and shows its full local date and time. Each custom
-  time on the hour uses the hourly forecast value; half-hour UV is estimated
-  between adjacent hourly values and labeled approximate. Earlier bins
+  time uses the original UV mean for the containing interval, labeled with its
+  full hourly period. Exact-hour choices start a new interval. The chart highlights
+  its source endpoint bar. Choices beyond the final covered interval are omitted. Earlier bins
   remain context only. Single-hour guidance assumes no outing duration; its
   intensity description and protection actions follow unrounded UV values.
   Keep the rounded display category without a category-rounding note in UV

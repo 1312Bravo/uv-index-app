@@ -43,10 +43,17 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
     () => forecast ? getOutlookTimeSlots(forecast.hours, forecast.timezone, currentTime) : [],
     [currentTime, forecast],
   );
-  const selectableHourTimes = useMemo(
-    () => new Set(customTimeSlots.map((slot) => slot.time)),
-    [customTimeSlots],
-  );
+  // Chart labels are UV interval endpoints. A tap selects the first available
+  // future custom time inside that interval, keeping the reading on that bar.
+  const chartTimeSelections = useMemo(() => {
+    const selections = new Map<number, number>();
+    for (const slot of customTimeSlots) {
+      const uv = forecast && getUvForecastAtTime(forecast.hours, slot.time);
+      if (uv && !selections.has(uv.periodEnd)) selections.set(uv.periodEnd, slot.time);
+    }
+    return selections;
+  }, [customTimeSlots, forecast]);
+  const selectableHourTimes = useMemo(() => new Set(chartTimeSelections.keys()), [chartTimeSelections]);
   const selectedCustomTime = timeMode === 'custom'
     ? customTimeSlots.find((slot) => slot.time === selectedTime)?.time ?? customTimeSlots[0]?.time ?? null
     : null;
@@ -100,8 +107,8 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
                 }}
                 onSelectHour={(time) => {
                   setSelectedTime(time);
-                  const selectedForecastHour = getForecastHourForTime(forecast.hours, time);
-                  setScrollTarget(selectedForecastHour ? { time: selectedForecastHour.time } : undefined);
+                  const uv = getUvForecastAtTime(forecast.hours, time);
+                  setScrollTarget(uv ? { time: uv.periodEnd } : undefined);
                 }}
                 selectedTime={selectedCustomTime}
                 timezone={forecast.timezone}
@@ -115,7 +122,7 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
               estimateTime={forecast.currentConditionsTime}
               forecastHourTime={timeMode === 'now' ? selectedHour.time : selectedCustomTime ?? selectedHour.time}
               isCurrent={timeMode === 'now'}
-              isInterpolated={customUvForecast?.interpolated ?? false}
+              uvPeriod={customUvForecast ? { start: customUvForecast.periodStart, end: customUvForecast.periodEnd } : undefined}
               timezone={forecast.timezone}
               currentAirQuality={{ ...currentAirQuality, selectedPoint: { latitude, longitude } }}
               currentWeather={timeMode === 'now' ? {
@@ -153,12 +160,14 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
             initialScrollHours={INITIAL_SCROLL_HOURS}
             showFullOutlook
             useHourlyForecast
-            selectedHourTime={timeMode === 'now' ? currentUvSourceHour?.time : selectedHour?.time}
+            selectedHourTime={timeMode === 'now' ? currentUvSourceHour?.time : customUvForecast?.periodEnd}
             scrollTarget={scrollTarget}
             selectableHourTimes={selectableHourTimes}
+            selectionHint="Show the hourly UV average for this interval in Custom time"
             onSelectHour={(time) => {
-              if (!selectableHourTimes.has(time)) return;
-              setSelectedTime(time);
+              const customTime = chartTimeSelections.get(time);
+              if (customTime === undefined) return;
+              setSelectedTime(customTime);
               setTimeMode('custom');
               setScrollTarget({ time });
             }}
