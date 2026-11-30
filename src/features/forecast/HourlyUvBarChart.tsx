@@ -180,6 +180,9 @@ export function HourlyUvBarChart({
         </View>
       </ScrollView>
       <Text pointerEvents="none" style={[styles.topLegend, { top: topLegendTop }]}>Cloud cover (%), temperature (°C)</Text>
+      {useHourlyForecast && (
+        <Text style={styles.uvIntervalNote}>UV values are hourly averages for the hour ending at each label.</Text>
+      )}
       <Text style={styles.bottomLegend}>Rain chance (%), precipitation (mm), wind (km/h)</Text>
     </View>
   );
@@ -196,5 +199,6 @@ const styles = StyleSheet.create({
   chartContent: { flexGrow: 1, justifyContent: 'center', paddingBottom: 12 },
   legendSpace: { height: LEGEND_SPACE_HEIGHT },
   bins: { alignItems: 'flex-end', flexDirection: 'row', gap: BIN_GAP },
+  uvIntervalNote: { color: uiColors.muted, fontSize: 11, marginTop: 6, textAlign: 'center' },
   bottomLegend: { color: uiColors.muted, fontSize: 11, marginTop: 6, textAlign: 'center' },
 });

@@ -59,7 +59,8 @@ helps people plan outdoor time around the current and forecast UV index.
   and wind retain their separate forward-hour approximation. UV Outlook custom
   times use the hourly UV interval containing the selected time, without interpolation.
   The guidance names the full interval of the highest hourly UV mean, matching
-  the compact chart's interval-end label.
+  the compact chart's interval-end label. Hourly charts clarify that UV values
+  cover the preceding hour; custom-time guidance names the selected interval.
 - Keep decimal UV category rounding as agreed, with five display levels: Low,
   Moderate, High, Very high, and Extreme. Intensity wording matches the displayed
   category. Protection actions use raw UV thresholds at 3 and 8; a brief note

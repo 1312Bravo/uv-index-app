@@ -97,7 +97,10 @@ export function HourBin({
     ? isSelected ? ', during selected outing' : ', outside selected outing'
     : '';
 
-  const accessibilityLabel = `${formatChartDay(hour.time, timezone)}, ${formatHour(hour.time, timezone)}. UV Index ${uv.toFixed(1)}. Temperature ${Math.round(hour.temperature)} degrees Celsius. Cloud cover ${cloudCoverDescription}. Precipitation chance ${precipitationProbabilityDescription} for the preceding hour. Precipitation amount ${precipitationDescription} for the preceding hour. Wind speed ${windSpeedDescription}${outingDescription}.`;
+  const uvDescription = useHourlyForecast
+    ? `Hourly average UV Index ${uv.toFixed(1)} for the hour before ${formatHour(hour.time, timezone)}`
+    : `UV Index ${uv.toFixed(1)}`;
+  const accessibilityLabel = `${formatChartDay(hour.time, timezone)}, ${formatHour(hour.time, timezone)}. ${uvDescription}. Temperature ${Math.round(hour.temperature)} degrees Celsius. Cloud cover ${cloudCoverDescription}. Precipitation chance ${precipitationProbabilityDescription} for the preceding hour. Precipitation amount ${precipitationDescription} for the preceding hour. Wind speed ${windSpeedDescription}${outingDescription}.`;
   const content = (
     <>
       {(isSelected || isFirstSelected || showFocusedBackground || isPendingSelection) && (
