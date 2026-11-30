@@ -5,11 +5,17 @@ Use this page as the central place to find the links shared with testers.
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--g7vzbcl8tg.expo.app>
+- Latest deployment: <https://uvscout--bn5eqrplly.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
 [`web-release.md`](web-release.md) for deployment instructions.
+
+Custom-time UV now shows the original hourly average for the interval containing
+the selected time, with its full period and matching chart highlight. Exact-hour
+choices start a new interval. This was published on 30 November 2026 from source
+commit `7659d0a`. The web deployment is `bn5eqrplly`, and production was checked
+to serve the new bundle with HTTP 200. All 56 tests and TypeScript checks passed.
 
 Saved locations are now available in the Location tab and persist in the
 current app or browser profile. The web update was published on 21 November
@@ -92,7 +98,13 @@ then-current app and icon background (`#F5F2EC`).
 - Latest APK build (version code 4): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/8ade2912-0fe2-421d-b60a-2c0258cc7c02>
 - APK download: <https://expo.dev/artifacts/eas/jZv6HjuB206_cUWAjKFB5-HNcC15xx8DmCxtvDeYygc.apk>
 - Light-background icon build (version code 3): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/0d8ab723-1fed-4f1f-a378-e09dbff59f2a>
-- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/e228ae64-eb98-4f0e-a9bc-1417afb8ca33>
+- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/3ca7f97d-51ec-4cc9-b2ca-5b40dd28c8e5>
+
+The 30 November 2026 `preview` OTA update replaces custom-time UV interpolation
+with the containing hourly mean and shows its period. It was published from
+source commit `7659d0a` with runtime `1.0.0`. Update group
+`3ca7f97d-51ec-4cc9-b2ca-5b40dd28c8e5` uses channel `preview`. The existing
+version-code-4 APK can receive this update without a new installation.
 
 The 29 November 2026 `preview` OTA update keeps the saved-location row in its
 discrete hover-preview position until release. It was published from source
