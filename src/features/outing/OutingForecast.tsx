@@ -301,6 +301,8 @@ export function OutingForecast({
               : 'Tap a start hour, then a later hour for the end.'}
           </Text>
           <HourlyUvBarChart
+            latitude={latitude}
+            longitude={longitude}
             hours={forecast.hours}
             timezone={forecast.timezone}
             daylight={forecast.daylight}

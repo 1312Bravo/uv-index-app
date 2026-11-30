@@ -14,6 +14,8 @@
   "include": [
     "src/features/forecast/getOutlookTimeSlots.ts",
     "src/domain/forecast/forecastTypes.ts",
+    "src/domain/daylight/daylightTypes.ts",
+    "src/domain/daylight/getDaylightEvents.ts",
     "src/domain/forecast/getUvForecastAtTime.ts",
     "src/domain/uv/getUvCategory.ts",
     "src/domain/airQuality/getEuropeanAqiCategory.ts",

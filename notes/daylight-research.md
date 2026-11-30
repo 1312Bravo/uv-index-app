@@ -25,17 +25,17 @@ atmospheric conditions and local terrain; these chart markers are approximate
 astronomical context, not a visibility or UV-exposure guarantee.
 
 NOAA defines civil twilight as the interval when the Sun is 6° below the
-horizon. The app uses that boundary for civil dawn and civil dusk. The chart uses
-an app-authored, simplified upper arc from sunrise to sunset and a reversed
-lower arc from sunset to the following sunrise; neither curve represents
-precise solar or lunar altitude. Show only one moving icon at the selected
-timestamp: the sun while that time is between sunrise and sunset, or the crescent
-moon from sunset until the following sunrise. The vertical time marker continues
-to show the selected time. The crescent is only a nighttime symbol: UV Scout
-does not calculate lunar position or phase and does not use a lunar data source.
-The forecast service calculates the following local date after the last
-displayed forecast date so the nighttime arc can continue to the chart's right
-edge.
+horizon. The app uses that boundary for civil dawn and civil dusk. The chart now
+calculates geometric solar elevation at 15-minute steps for the full displayed
+forecast window, using each timestamp and the selected coordinates. The trace
+maps -90° to +90° into a compact lower and upper arc. Its selected-time icon
+uses the same elevation. This makes each day's trace respond to date and
+location, including polar day and night. The drawing remains a scaled visual
+guide: it does not model atmospheric refraction, terrain, visibility, or UV
+intensity. The crescent remains a nighttime symbol; UV Scout does not calculate
+lunar position or phase and does not use a lunar data source. The forecast
+service calculates the following local date after the last displayed forecast
+date so the trace reaches the chart's right edge.
 
 Sources:
 

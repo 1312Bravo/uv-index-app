@@ -10,6 +10,19 @@ const { getWhoGuidanceTable } = require(`${domainBuild}/guidance/getWhoGuidance.
 const { summarizeOutingForecast } = require(`${domainBuild}/outing/calculateOutingForecast.js`);
 const { getPlanningTimeSlots } = require(`${domainBuild}/outing/getPlanningTimeSlots.js`);
 const { getUvCategory } = require(`${domainBuild}/uv/getUvCategory.js`);
+const { getSolarElevation } = require(`${domainBuild}/daylight/getDaylightEvents.js`);
+
+test('solar elevation follows daily solar motion and the seasonal change at a location', () => {
+  const equinoxNoon = Date.parse('2026-03-20T12:00:00Z') / 1000;
+  const equinoxMidnight = Date.parse('2026-03-20T00:00:00Z') / 1000;
+  const summerNoon = Date.parse('2026-06-21T12:00:00Z') / 1000;
+  const winterNoon = Date.parse('2026-12-21T12:00:00Z') / 1000;
+
+  assert.ok(getSolarElevation(equinoxNoon, 0, 0) > 85);
+  assert.ok(getSolarElevation(equinoxMidnight, 0, 0) < -85);
+  assert.ok(getSolarElevation(summerNoon, 46.05, 14.5) > getSolarElevation(winterNoon, 46.05, 14.5));
+  assert.throws(() => getSolarElevation(equinoxNoon, 91, 0), RangeError);
+});
 
 test('start-time choices skip the current half-hour and roll into tomorrow', () => {
   const now = new Date('2026-10-21T23:30:00Z');

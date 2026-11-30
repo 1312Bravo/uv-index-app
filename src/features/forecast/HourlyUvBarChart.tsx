@@ -9,6 +9,8 @@ import { getValueGroupTop, HourBin, formatChartDay } from './HourBin';
 import { DESKTOP_CHART_LAYOUT, PHONE_CHART_LAYOUT, type SelectedRange } from './hourlyChartLayout';
 
 type Props = {
+  latitude: number;
+  longitude: number;
   hours: ForecastHour[];
   timezone: string;
   daylight: DaylightEvents[];
@@ -75,7 +77,7 @@ function getChartHours(
 }
 
 export function HourlyUvBarChart({
-  hours, timezone, daylight, sunTime, currentTime, initialScrollHours = 0, selectedRange,
+  latitude, longitude, hours, timezone, daylight, sunTime, currentTime, initialScrollHours = 0, selectedRange,
   uvSelectedRange,
   showFullOutlook = false, useHourlyForecast = false, selectedHourTime, scrollTarget,
   selectableHourTimes, onSelectHour, pendingSelectionTime, selectionHint,
@@ -138,7 +140,15 @@ export function HourlyUvBarChart({
         style={styles.chart}
       >
         <View>
-          <DaylightTrack hours={chartHours} timezone={timezone} daylight={daylight} sunTime={sunTime} binWidth={binWidth} />
+          <DaylightTrack
+            hours={chartHours}
+            timezone={timezone}
+            daylight={daylight}
+            sunTime={sunTime}
+            latitude={latitude}
+            longitude={longitude}
+            binWidth={binWidth}
+          />
           <View style={styles.legendSpace} />
           <View style={styles.bins}>
             {chartHours.map((hour, index) => {

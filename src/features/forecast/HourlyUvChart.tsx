@@ -150,6 +150,8 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
           {!hourlyGuidance && <Text style={styles.message}>UV estimate unavailable.</Text>}
           <Text style={styles.heading}><Text style={{ color: uiColors.accent }}>UV</Text> &amp; weather by hour</Text>
           <HourlyUvBarChart
+            latitude={latitude}
+            longitude={longitude}
             hours={forecast.hours}
             timezone={forecast.timezone}
             daylight={forecast.daylight}

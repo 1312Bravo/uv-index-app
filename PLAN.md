@@ -160,6 +160,8 @@ helps people plan outdoor time around the current and forecast UV index.
 - Compare equally long earlier and later outings using forecast UV, but only
   show comparison start times that are still in the future.
 - Show civil dawn, sunrise, sunset, and civil dusk for the selected location.
+- Draw the daylight trace from solar elevation across each forecast day and
+  selected location, with a slightly taller track for visibility.
 - Show forecast outdoor temperature next to UV for context; do not use temperature
   as a UV-risk input or infer clothing from it.
 - Show hourly cloud cover as separate weather context; use the provider's regular
@@ -318,6 +320,8 @@ calculation, supported platform versions, and the final visual polish.
   default.
 - [x] Add a shared daylight track with civil dawn, sunrise, sunset, and civil
   dusk markers above the hourly bars in UV Outlook and Plan an Outing.
+- [x] Plot the daily solar elevation on the shared daylight track and raise it
+  slightly to make the path easier to see.
 - [x] Show one time-dependent celestial icon on the forecast timeline: sun by
   day and moon at night, each following its matching arc.
 - [x] Keep outing choices when switching tabs or changing location, explain

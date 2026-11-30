@@ -54,6 +54,30 @@ function getEventTime(transit: number, hourAngle: number, isMorning: boolean): n
   return (julianTime - JULIAN_UNIX_EPOCH) * 86_400;
 }
 
+/** Approximate geometric solar elevation in degrees for a UTC timestamp. */
+export function getSolarElevation(timestamp: number, latitude: number, longitude: number): number {
+  if (!Number.isFinite(timestamp) || !Number.isFinite(latitude) || latitude < -90 || latitude > 90 ||
+      !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    throw new RangeError('Timestamp or coordinates are outside valid ranges.');
+  }
+
+  const date = new Date(timestamp * 1000);
+  const day = toDaysSinceJ2000(date);
+  const longitudeWest = -longitude * DEGREES_TO_RADIANS;
+  const cycle = Math.round(day - APPROXIMATE_TRANSIT - longitudeWest / (2 * Math.PI));
+  const transitDay = APPROXIMATE_TRANSIT + longitudeWest / (2 * Math.PI) + cycle;
+  const meanAnomaly = getSolarMeanAnomaly(transitDay);
+  const eclipticLongitude = getEclipticLongitude(meanAnomaly);
+  const declination = getSolarDeclination(eclipticLongitude);
+  const transit = getSolarTransit(transitDay, meanAnomaly, eclipticLongitude);
+  const hourAngle = (toJulianDay(date) - transit) * 2 * Math.PI;
+  const latitudeRadians = latitude * DEGREES_TO_RADIANS;
+  const sineElevation = Math.sin(latitudeRadians) * Math.sin(declination) +
+    Math.cos(latitudeRadians) * Math.cos(declination) * Math.cos(hourAngle);
+
+  return Math.asin(Math.min(1, Math.max(-1, sineElevation))) / DEGREES_TO_RADIANS;
+}
+
 function getPair(
   transit: number,
   altitude: number,

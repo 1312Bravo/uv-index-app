@@ -1,20 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import type { DaylightEvents } from '../../domain/daylight/daylightTypes';
+import { getSolarElevation } from '../../domain/daylight/getDaylightEvents';
 import type { ForecastHour } from '../../domain/forecast/forecastTypes';
 import { uiColors } from '../../ui/visualStyle';
 
-export const DAYLIGHT_TRACK_HEIGHT = 112;
+export const DAYLIGHT_TRACK_HEIGHT = 120;
 
-const HORIZON_Y = 68;
-const ARC_HEIGHT = 40;
-const ARC_STEPS = 48;
+const HORIZON_Y = 72;
+const ARC_HEIGHT = 46;
+const TRACE_STEP_SECONDS = 900;
 
 type Props = {
   hours: ForecastHour[];
   timezone: string;
   daylight: DaylightEvents[];
   sunTime: number;
+  latitude: number;
+  longitude: number;
   binWidth: number;
 };
 
@@ -26,53 +29,52 @@ function formatEventTime(time: number, timezone: string): string {
   }).format(new Date(time * 1000));
 }
 
-function createArcSegments(
-  keyPrefix: string,
-  intervalStart: number,
-  intervalEnd: number,
+function createSolarTraceSegments(
   chartStart: number,
   chartEnd: number,
-  side: 'day' | 'night',
+  width: number,
+  latitude: number,
+  longitude: number,
   xForTime: (time: number) => number,
 ) {
-  if (intervalEnd <= intervalStart) return [];
+  const sampleTimes = [chartStart];
+  for (let time = chartStart + TRACE_STEP_SECONDS; time < chartEnd; time += TRACE_STEP_SECONDS) {
+    sampleTimes.push(time);
+  }
+  sampleTimes.push(chartEnd);
 
-  const visibleStart = Math.max(chartStart, intervalStart);
-  const visibleEnd = Math.min(chartEnd, intervalEnd);
-  if (visibleEnd <= visibleStart) return [];
-
-  const points = Array.from({ length: ARC_STEPS + 1 }, (_, index) => {
-    const time = intervalStart + (intervalEnd - intervalStart) * index / ARC_STEPS;
-    const progress = (time - intervalStart) / (intervalEnd - intervalStart);
-    const direction = side === 'day' ? -1 : 1;
+  const points = sampleTimes.map((time) => {
+    const elevation = getSolarElevation(time, latitude, longitude);
+    const height = Math.min(90, Math.abs(elevation)) / 90 * ARC_HEIGHT;
     return {
       time,
       x: xForTime(time),
-      y: HORIZON_Y + direction * Math.sin(progress * Math.PI) * ARC_HEIGHT,
+      y: HORIZON_Y + (elevation >= 0 ? -height : height),
     };
   });
 
-  return points.slice(1).flatMap((point, index) => {
-    if (index % 2 !== 0) return [];
-
+  return points.slice(1).map((point, index) => {
     const previous = points[index];
-    if (point.time < chartStart || previous.time > chartEnd) return [];
     const dx = point.x - previous.x;
     const dy = point.y - previous.y;
     const length = Math.hypot(dx, dy);
-
-    return [{
-      key: `${keyPrefix}-${index}`,
+    const midpointElevation = getSolarElevation(
+      previous.time + (point.time - previous.time) / 2,
+      latitude,
+      longitude,
+    );
+    return {
+      key: `solar-trace-${index}`,
       left: (point.x + previous.x) / 2 - length / 2,
       top: (point.y + previous.y) / 2 - 1,
-      width: length,
+      width: Math.min(length, width),
       angle: `${Math.atan2(dy, dx) * 180 / Math.PI}deg`,
-      side,
-    }];
-  });
+      side: midpointElevation >= 0 ? 'day' as const : 'night' as const,
+    };
+  }).filter((segment, index) => index % 2 === 0 && segment.width > 0);
 }
 
-export function DaylightTrack({ hours, timezone, daylight, sunTime, binWidth }: Props) {
+export function DaylightTrack({ hours, timezone, daylight, sunTime, latitude, longitude, binWidth }: Props) {
   if (hours.length === 0) return null;
 
   const firstHourTime = hours[0].time;
@@ -89,44 +91,18 @@ export function DaylightTrack({ hours, timezone, daylight, sunTime, binWidth }: 
   ]).filter((event): event is { label: string; time: number } =>
     event.time !== null && event.time >= start && event.time <= end
   )).sort((a, b) => a.time - b.time);
-  const arcSegments = orderedDays.flatMap((day, index) => {
-    const dayArc = day.sunrise !== null && day.sunset !== null
-      ? createArcSegments(`day-${day.date}`, day.sunrise, day.sunset, start, end, 'day', xForTime)
-      : [];
-    const nextDay = orderedDays[index + 1];
-    const nightArc = day.sunset !== null && nextDay?.sunrise != null
-      ? createArcSegments(`night-${day.date}`, day.sunset, nextDay.sunrise, start, end, 'night', xForTime)
-      : [];
-    return [...dayArc, ...nightArc];
-  });
+  const traceSegments = createSolarTraceSegments(start, end, width, latitude, longitude, xForTime);
   const sunX = xForTime(sunTime);
-  const selectedDay = orderedDays.find((day) =>
-    day.sunrise !== null && day.sunset !== null && sunTime >= day.sunrise && sunTime < day.sunset,
-  );
-  const selectedNightIndex = orderedDays.slice(0, -1).findIndex((day, index) => {
-    const nextSunrise = orderedDays[index + 1]?.sunrise;
-    return day.sunset !== null && nextSunrise != null &&
-      sunTime >= day.sunset && sunTime < nextSunrise;
-  });
-  const sunPosition = selectedDay?.sunrise !== null && selectedDay?.sunrise !== undefined && selectedDay.sunset !== null
-    ? {
-      x: sunX,
-      y: HORIZON_Y - Math.sin((sunTime - selectedDay.sunrise) / (selectedDay.sunset - selectedDay.sunrise) * Math.PI) * ARC_HEIGHT,
-    }
-    : null;
-  const nightStart = selectedNightIndex >= 0 ? orderedDays[selectedNightIndex].sunset : null;
-  const nightEnd = selectedNightIndex >= 0 ? orderedDays[selectedNightIndex + 1]?.sunrise : null;
-  const moonPosition = nightStart !== null && nightStart !== undefined && nightEnd != null
-    ? {
-      x: sunX,
-      y: HORIZON_Y + Math.sin((sunTime - nightStart) / (nightEnd - nightStart) * Math.PI) * ARC_HEIGHT,
-    }
-    : null;
+  const selectedElevation = getSolarElevation(sunTime, latitude, longitude);
+  const selectedHeight = Math.min(90, Math.abs(selectedElevation)) / 90 * ARC_HEIGHT;
+  const selectedPosition = { x: sunX, y: HORIZON_Y + (selectedElevation >= 0 ? -selectedHeight : selectedHeight) };
 
   return (
     <View pointerEvents="none" style={[styles.daylightTrack, { height: DAYLIGHT_TRACK_HEIGHT, width }]}>
+      <View style={[styles.scaleLimitLine, { left: 0, top: HORIZON_Y - ARC_HEIGHT, width }]} />
+      <View style={[styles.scaleLimitLine, { left: 0, top: HORIZON_Y + ARC_HEIGHT, width }]} />
       <View style={[styles.horizonLine, { left: 0, top: HORIZON_Y, width }]} />
-      {arcSegments.map((segment) => (
+      {traceSegments.map((segment) => (
         <View
           key={segment.key}
           style={[segment.side === 'day' ? styles.dayArcSegment : styles.nightArcSegment, {
@@ -146,16 +122,17 @@ export function DaylightTrack({ hours, timezone, daylight, sunTime, binWidth }: 
         return (
           <View key={`${event.label}-${event.time}`} style={[styles.eventMarker, { left: x - 1 }]}>
             <View style={styles.eventLine} />
+            <View style={styles.eventDot} />
             <Text style={[styles.eventLabel, { left: labelLeft - x, top: index % 2 === 0 ? 0 : 18 }]}>
               {event.label} {formatEventTime(event.time, timezone)}
             </Text>
           </View>
         );
       })}
-      {sunPosition !== null && sunX >= 0 && sunX <= width && (
+      {selectedElevation >= 0 && sunX >= 0 && sunX <= width && (
         <View style={[styles.sun, {
-          left: Math.min(Math.max(sunPosition.x - 14, 0), Math.max(0, width - 28)),
-          top: sunPosition.y - 14,
+          left: Math.min(Math.max(selectedPosition.x - 14, 0), Math.max(0, width - 28)),
+          top: selectedPosition.y - 14,
         }]}>
           <View style={[styles.sunRay, styles.sunRayTop]} />
           <View style={[styles.sunRay, styles.sunRayTopRight]} />
@@ -168,10 +145,10 @@ export function DaylightTrack({ hours, timezone, daylight, sunTime, binWidth }: 
           <View style={styles.sunDisk} />
         </View>
       )}
-      {moonPosition !== null && sunX >= 0 && sunX <= width && (
+      {selectedElevation < 0 && sunX >= 0 && sunX <= width && (
         <View style={[styles.moon, {
-          left: Math.min(Math.max(moonPosition.x - 14, 0), Math.max(0, width - 28)),
-          top: moonPosition.y - 14,
+          left: Math.min(Math.max(selectedPosition.x - 14, 0), Math.max(0, width - 28)),
+          top: selectedPosition.y - 14,
         }]}>
           <View style={styles.moonDisk} />
           <View style={styles.moonCutout} />
@@ -183,14 +160,23 @@ export function DaylightTrack({ hours, timezone, daylight, sunTime, binWidth }: 
 
 const styles = StyleSheet.create({
   daylightTrack: { position: 'relative' },
+  scaleLimitLine: {
+    borderStyle: 'dashed', borderTopColor: uiColors.line, borderTopWidth: 1.25,
+    opacity: 0.78, position: 'absolute',
+  },
   horizonLine: { backgroundColor: uiColors.line, height: 1, position: 'absolute' },
   dayArcSegment: { backgroundColor: uiColors.accent, borderRadius: 2, height: 2, position: 'absolute' },
   nightArcSegment: { backgroundColor: uiColors.bar, borderRadius: 2, height: 2, position: 'absolute' },
   timeMarker: { backgroundColor: uiColors.muted, opacity: 0.3, position: 'absolute', top: 34, width: 1 },
   eventMarker: { bottom: 0, position: 'absolute', top: 0, width: 1 },
   eventLine: {
-    backgroundColor: uiColors.muted, height: 13, left: 0, position: 'absolute',
-    top: HORIZON_Y - 6, width: 1,
+    backgroundColor: uiColors.muted, height: 20, left: 0, opacity: 0.82,
+    position: 'absolute', top: HORIZON_Y - 10, width: 1,
+  },
+  eventDot: {
+    backgroundColor: uiColors.muted,
+    borderColor: uiColors.page, borderRadius: 3, borderWidth: 1, height: 6,
+    left: -2.5, position: 'absolute', top: HORIZON_Y - 3, width: 6,
   },
   eventLabel: { color: uiColors.secondary, fontSize: 10, position: 'absolute', textAlign: 'center', width: 72 },
   sun: { height: 28, position: 'absolute', width: 28 },

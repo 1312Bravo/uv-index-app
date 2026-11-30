@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
   desktopCategory: { fontSize: 11, lineHeight: 14 },
   uvValue: { color: uiColors.accent, fontSize: 16, fontWeight: '500', lineHeight: 18, textAlign: 'center' },
   desktopUvValue: { fontSize: 18, lineHeight: 20 },
-  bar: { backgroundColor: uiColors.bar, borderRadius: 3 },
+  bar: { backgroundColor: uiColors.accent, borderRadius: 3 },
   clock: { color: uiColors.secondary, fontSize: 11, marginTop: 5, textAlign: 'center' },
   desktopClock: { fontSize: 12 },
   period: { color: uiColors.muted, fontSize: 10, textAlign: 'center' },
