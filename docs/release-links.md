@@ -2,6 +2,11 @@
 
 Use this page as the central place to find the links shared with testers.
 
+The hourly UV charts now state that each value covers the hour ending at its
+label. Screen readers announce that preceding-hour period too. This was
+published on 30 November 2026 from source commit `b0f4bf8`. The web deployment
+is `z6ogwsg706`. Android preview update group `7aec2446-7cda-4236-86e6-4e0564afd0f8`
+uses runtime `1.0.0`.
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
