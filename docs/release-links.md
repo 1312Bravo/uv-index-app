@@ -15,7 +15,7 @@ preview update group `d07c7a3f-c595-4465-aec9-3392bbbd42dd` uses runtime
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--6ti4wilfmk.expo.app>
+- Latest deployment: <https://uvscout--0svbzgethb.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
