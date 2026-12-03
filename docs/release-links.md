@@ -7,6 +7,11 @@ label. Screen readers announce that preceding-hour period too. This was
 published on 30 November 2026 from source commit `b0f4bf8`. The web deployment
 is `z6ogwsg706`. Android preview update group `7aec2446-7cda-4236-86e6-4e0564afd0f8`
 uses runtime `1.0.0`.
+The Daily UV outlook, full-day charts and summaries, and compact UV guidance
+across Now, Custom time, and Plan an Outing were published on 3 December 2026
+from source commit `8de5e2d`. The web deployment is `0svbzgethb`. Android
+preview update group `d07c7a3f-c595-4465-aec9-3392bbbd42dd` uses runtime
+`1.0.0`.
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
