@@ -3,6 +3,7 @@ import { ActivityIndicator, Platform, StyleSheet, Text, useWindowDimensions, Vie
 
 import { summarizeOutingAirQuality } from '../../domain/airQuality/summarizeOutingAirQuality';
 import { getUvScoutInsight, type UvScoutInsightItem } from '../../domain/guidance/getUvScoutInsight';
+import { getOutingUvBrief } from '../../domain/guidance/getOutingUvBrief';
 import { summarizeOutingForecast } from '../../domain/outing/calculateOutingForecast';
 import { HourlyUvBarChart } from '../forecast/HourlyUvBarChart';
 import { ForecastError } from '../forecast/ForecastError';
@@ -113,34 +114,6 @@ function GuidanceBullet({ item, centeredBlock = false }: {
   );
 }
 
-function PlainGuidanceBullet({
-  text, prominent = false, centeredBlock = false,
-}: { text: string; prominent?: boolean; centeredBlock?: boolean }) {
-  if (centeredBlock) {
-    return (
-      <View style={styles.webBulletRow}>
-        <Text style={styles.guidanceBulletMarker}>-</Text>
-        <Text style={[
-          prominent ? styles.guidanceTakeawayBulletText : styles.guidanceBulletText,
-          styles.guidanceTextFlex,
-          styles.webBulletCopy,
-        ]}>
-          {text}
-        </Text>
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.guidanceBullet}>
-      <Text style={styles.guidanceBulletMarker}>-</Text>
-      <Text style={prominent
-        ? styles.guidanceTakeawayBulletText
-        : [styles.guidanceBulletText, styles.guidanceTextFlex]}>{text}</Text>
-    </View>
-  );
-}
-
 function ContextNote({ item, centeredBlock = false }: {
   item: UvScoutInsightItem;
   centeredBlock?: boolean;
@@ -183,7 +156,8 @@ export function OutingForecast({
   const airQualitySummary = airQualityForecast.hours
     ? summarizeOutingAirQuality(airQualityForecast.hours, plan.start, plan.end)
     : null;
-  const guidance = summary ? getUvScoutInsight(summary, forecast?.timezone ?? 'UTC') : null;
+  const insight = summary ? getUvScoutInsight(summary, forecast?.timezone ?? 'UTC') : null;
+  const guidance = summary && insight ? getOutingUvBrief(summary, insight, forecast?.timezone ?? 'UTC') : null;
   const forecastLimitMessage = forecast ? getForecastLimitMessage(forecast, plan.end) : null;
   const selectableHourTimes = useMemo(() => {
     if (!forecast) return new Set<number>();
@@ -217,7 +191,7 @@ export function OutingForecast({
       {forecast && summary && (
         <>
           <Text style={styles.sectionLabel}><Text style={styles.uvAccent}>UV</Text> summary</Text>
-          <OutingUvSummary summary={summary} categoryNote={guidance?.categoryNote ?? null} />
+          <OutingUvSummary summary={summary} />
           <View style={styles.uvSummaryDivider} />
           <OutingUvTimeline
             hours={summary.hours}
@@ -234,23 +208,22 @@ export function OutingForecast({
               )}
               <View style={isWideWeb && styles.webSharedBulletColumn}>
                 <View style={styles.guidanceTakeawayList}>
-                  {guidance.takeawayBullets.map((text, index) => (
-                    <PlainGuidanceBullet
+                  {guidance.takeawayBullets.map((item, index) => (
+                    <GuidanceBullet
                       key={`takeaway-${index}`}
                       centeredBlock={isWideWeb}
-                      text={text}
-                      prominent
+                      item={item}
                     />
                   ))}
                 </View>
                 <View style={styles.guidanceDetails}>
                   <Text style={styles.guidanceGroupHeading}><Text style={styles.uvAccent}>UV</Text> breakdown</Text>
                   <View style={styles.insightList}>
-                    {guidance.breakdown.map((text, index) => (
-                      <PlainGuidanceBullet
+                    {guidance.breakdown.map((item, index) => (
+                      <GuidanceBullet
                         key={`detail-${index}`}
                         centeredBlock={isWideWeb}
-                        text={text}
+                        item={item}
                       />
                     ))}
                   </View>
@@ -356,7 +329,6 @@ const styles = StyleSheet.create({
   guidanceGroupHeading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', lineHeight: 19, marginTop: 14, textAlign: 'center' },
   guidanceCoverage: { color: uiColors.secondary, fontSize: 13, lineHeight: 19, marginTop: 10 },
   guidanceTakeawayList: { marginTop: 10 },
-  guidanceTakeawayBulletText: { color: uiColors.body, flex: 1, fontSize: 13, lineHeight: 19 },
   guidanceDetails: { marginTop: 12 },
   guidanceActions: { marginTop: 18 },
   guidanceActionList: { marginTop: 7, rowGap: 5 },
@@ -370,7 +342,6 @@ const styles = StyleSheet.create({
   guidanceTiming: { color: uiColors.secondary, fontSize: 13, lineHeight: 19, marginTop: 4 },
   guidanceBulletMarker: { color: uiColors.secondary, fontSize: 13, lineHeight: 19, marginRight: 8, width: 10 },
   guidanceBulletText: { color: uiColors.body, fontSize: 13, lineHeight: 19 },
-  guidanceTextFlex: { flex: 1 },
   guidanceBulletTitle: { color: uiColors.body, fontWeight: '600' },
   hourlyChartDivider: { alignSelf: 'stretch', backgroundColor: uiColors.line, height: 1, marginTop: 20 },
   subheading: { color: uiColors.ink, fontSize: uiType.sectionHeading, fontWeight: '600', marginTop: 12, textAlign: 'center' },

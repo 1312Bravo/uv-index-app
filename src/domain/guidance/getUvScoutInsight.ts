@@ -1,9 +1,12 @@
 import definitions from './uvScoutInsight.json';
 import rules from './uvScoutRecommendationRules.json';
-import boundaryNotes from '../uv/categoryBoundaryNotes.json';
 import { getHourOverlap, type OutingForecastSummary } from '../outing/calculateOutingForecast';
 import cloudCoverBands from '../weather/cloudCoverBands.json';
 
+// A UV-only profile lets daily and outing guidance share the same action engine.
+export type UvProtectionProfile = Pick<OutingForecastSummary,
+  'hours' | 'highestUv' | 'startSeconds' | 'endSeconds' | 'coveredSeconds' | 'requestedSeconds'
+>;
 type UvBandKey = 'below-3' | '3-to-8' | '8-plus';
 
 export type UvScoutInsightItem = {
@@ -19,7 +22,6 @@ export type UvScoutInsight = {
   takeaway: string;
   takeawayBullets: string[];
   coverageMessage: string | null;
-  categoryNote: string | null;
 };
 
 const expectedBandKeys: UvBandKey[] = ['below-3', '3-to-8', '8-plus'];
@@ -115,8 +117,6 @@ function validateDefinitions() {
   }
   if (
     !definitions.messages.coverageIncomplete.trim() ||
-    !boundaryNotes.belowProtection.trim() ||
-    !boundaryNotes.belowExtraProtection.trim() ||
     !Number.isInteger(rules.takeawayPresentation.compactWhenWindowCountAtLeast) ||
     rules.takeawayPresentation.compactWhenWindowCountAtLeast < 2 ||
     !Number.isFinite(rules.guidanceTriggers.coverageToleranceSeconds) ||
@@ -148,7 +148,7 @@ const coverageMessageTemplate = definitions.messages[
   rules.forecastCoverage.messageKey as keyof typeof definitions.messages
 ];
 
-function formatDuration(seconds: number): string {
+export function formatDuration(seconds: number): string {
   const totalMinutes = Math.max(1, Math.round(seconds / 60));
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
@@ -197,7 +197,7 @@ function spansLocalDays(start: number, end: number, timezone: string): boolean {
   return formatLocalDayKey(start, timezone) !== formatLocalDayKey(end, timezone);
 }
 
-function formatRecommendationTime(time: number, summary: OutingForecastSummary, timezone: string): string {
+export function formatRecommendationTime(time: number, summary: UvProtectionProfile, timezone: string): string {
   const timeText = formatLocalTime(time, timezone);
   return spansLocalDays(summary.startSeconds, summary.endSeconds, timezone)
     ? `${formatLocalWeekday(time, timezone)} ${timeText}`
@@ -206,8 +206,8 @@ function formatRecommendationTime(time: number, summary: OutingForecastSummary, 
 
 type UvPeriod = { start: number; end: number };
 
-function getUvPeriods(
-  summary: OutingForecastSummary,
+export function getUvPeriods(
+  summary: UvProtectionProfile,
   matches: (hour: OutingForecastSummary['hours'][number]) => boolean,
 ): UvPeriod[] {
   const intervals = [...summary.hours]
@@ -225,7 +225,7 @@ function getUvPeriods(
   return periods;
 }
 
-function describePeriods(periods: UvPeriod[], summary: OutingForecastSummary, timezone: string): string {
+export function describePeriods(periods: UvPeriod[], summary: UvProtectionProfile, timezone: string): string {
   const includeWeekday = spansLocalDays(summary.startSeconds, summary.endSeconds, timezone);
   const firstTwo = periods.slice(0, 2).map(({ start, end }) => {
     const startTime = includeWeekday
@@ -254,7 +254,7 @@ function roundLocalHalfHour(time: number, timezone: string, edge: 'start' | 'end
     : time + (1800 - secondsIntoHalfHour) % 1800;
 }
 
-function getApproximateTakeawayTimes(
+export function getApproximateTakeawayTimes(
   period: UvPeriod, summary: OutingForecastSummary, timezone: string,
 ): { start: string; end: string } {
   const start = roundLocalHalfHour(period.start, timezone, 'start');
@@ -269,7 +269,7 @@ function getApproximateTakeawayTimes(
   };
 }
 
-function getExposureProfile(summary: OutingForecastSummary) {
+function getExposureProfile(summary: UvProtectionProfile) {
   const bandSeconds = new Map<UvBandKey, number>(expectedBandKeys.map((key) => [key, 0]));
   for (const hour of summary.hours) {
     const overlap = getHourOverlap(hour, summary.startSeconds, summary.endSeconds);
@@ -326,7 +326,12 @@ function getTimedProtection(summary: OutingForecastSummary, timezone: string): s
   }).join(' ');
 }
 
-function getBreakdown(summary: OutingForecastSummary, timezone: string): string[] {
+export type UvBreakdownKey = 'steady' | 'startEndAverage' | 'highest' | 'lowest' | 'betweenSingle' | 'betweenRange' | 'lowerUv';
+export type UvBreakdownFact = { key: UvBreakdownKey; values: Record<string, string> };
+
+// Facts feed both full sentences and the compact briefing without recalculation.
+export function getUvBreakdownFacts(summary: OutingForecastSummary, timezone: string): UvBreakdownFact[] {
+  const describe = (key: UvBreakdownKey, values: Record<string, string>): UvBreakdownFact => ({ key, values });
   const hours = [...summary.hours].sort((left, right) => left.time - right.time);
   const firstUv = hours[0].uv.toFixed(1);
   const lastUv = hours[hours.length - 1].uv.toFixed(1);
@@ -335,10 +340,10 @@ function getBreakdown(summary: OutingForecastSummary, timezone: string): string[
   const minimumUv = Math.min(...hours.map((hour) => displayedUv(hour.uv)));
   const maximumUv = Math.max(...hours.map((hour) => displayedUv(hour.uv)));
   const trend = minimumUv === maximumUv
-    ? [fillMessage(definitions.profileMessages.steady, {
+    ? [describe('steady', {
       uv: maximumUv.toFixed(1), coveredDuration, averageUv: summary.averageUv.toFixed(1),
     })]
-    : [fillMessage(definitions.profileMessages.startEndAverage, {
+    : [describe('startEndAverage', {
       startUv: firstUv,
       endUv: lastUv,
       averageUv: summary.averageUv.toFixed(1),
@@ -352,12 +357,12 @@ function getBreakdown(summary: OutingForecastSummary, timezone: string): string[
     );
     const totalSeconds = (periods: UvPeriod[]) =>
       periods.reduce((total, period) => total + period.end - period.start, 0);
-    trend.push(fillMessage(definitions.profileMessages.highest, {
+    trend.push(describe('highest', {
       uv: maximumUv.toFixed(1),
       duration: formatDuration(totalSeconds(highestPeriods)),
       periods: describePeriods(highestPeriods, summary, timezone),
     }));
-    trend.push(fillMessage(definitions.profileMessages.lowest, {
+    trend.push(describe('lowest', {
       uv: minimumUv.toFixed(1),
       duration: formatDuration(totalSeconds(lowestPeriods)),
       periods: describePeriods(lowestPeriods, summary, timezone),
@@ -369,10 +374,10 @@ function getBreakdown(summary: OutingForecastSummary, timezone: string): string[
       const maximumBetweenUv = Math.max(...betweenValues);
       const duration = formatDuration(totalSeconds(betweenPeriods));
       trend.push(minimumBetweenUv === maximumBetweenUv
-        ? fillMessage(definitions.profileMessages.betweenSingle, {
+        ? describe('betweenSingle', {
           uv: minimumBetweenUv.toFixed(1), duration,
         })
-        : fillMessage(definitions.profileMessages.betweenRange, {
+        : describe('betweenRange', {
           minimumUv: minimumBetweenUv.toFixed(1),
           maximumUv: maximumBetweenUv.toFixed(1),
           duration,
@@ -383,7 +388,7 @@ function getBreakdown(summary: OutingForecastSummary, timezone: string): string[
     const lowerUvSeconds = totalSeconds(lowerUvPeriods);
     if (hours.some(({ uv }) => uv >= elevatedUv) &&
       lowerUvSeconds > totalSeconds(lowestPeriods)) {
-      trend.push(fillMessage(definitions.profileMessages.lowerUv, {
+      trend.push(describe('lowerUv', {
         duration: formatDuration(lowerUvSeconds),
         periods: describePeriods(lowerUvPeriods, summary, timezone),
       }));
@@ -414,8 +419,7 @@ function getTakeawayProfile(summary: OutingForecastSummary, timezone: string): s
     });
 }
 
-// Build the takeaway, breakdown, and actions from covered forecast hours.
-export function getUvScoutInsight(summary: OutingForecastSummary, timezone: string): UvScoutInsight {
+export function getUvProtectionInsight(summary: UvProtectionProfile, timezone: string) {
   if (!Number.isFinite(summary.highestUv) || summary.highestUv < 0) {
     throw new Error('Outing UV Index must be finite and non-negative.');
   }
@@ -502,6 +506,14 @@ export function getUvScoutInsight(summary: OutingForecastSummary, timezone: stri
     }
   }
 
+  return { practicalGuidance, contextNotes, elevatedSeconds, coverageComplete };
+}
+
+// Build the takeaway, breakdown, and actions from covered forecast hours.
+export function getUvScoutInsight(summary: OutingForecastSummary, timezone: string): UvScoutInsight {
+  const { practicalGuidance, contextNotes, elevatedSeconds, coverageComplete } =
+    getUvProtectionInsight(summary, timezone);
+
   const takeawayKey = elevatedSeconds === 0
     ? (coverageComplete ? 'lowComplete' : 'lowPartial')
     : 'elevated';
@@ -521,18 +533,12 @@ export function getUvScoutInsight(summary: OutingForecastSummary, timezone: stri
       plannedDuration: formatDuration(summary.requestedSeconds),
     })
     : null;
-  const categoryNote = summary.highestUv < elevatedUv && summary.highestCategory.key !== 'low'
-    ? boundaryNotes.belowProtection
-    : summary.highestUv < veryHighUv && summary.highestCategory.key === 'very-high'
-      ? boundaryNotes.belowExtraProtection
-      : null;
   return {
     practicalGuidance,
     contextNotes,
-    breakdown: getBreakdown(summary, timezone),
+    breakdown: getUvBreakdownFacts(summary, timezone).map(({ key, values }) => fillMessage(definitions.profileMessages[key], values)),
     takeaway,
     takeawayBullets,
     coverageMessage,
-    categoryNote,
   };
 }

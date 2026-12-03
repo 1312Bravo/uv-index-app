@@ -28,6 +28,8 @@ type Props = {
   pendingSelectionTime?: number;
   selectionHint?: string;
   includeAllFutureHours?: boolean;
+  /** Use exactly the supplied window, including past hours in a Daily view. */
+  useExactHours?: boolean;
 };
 
 const BIN_GAP = 0;
@@ -82,14 +84,15 @@ export function HourlyUvBarChart({
   showFullOutlook = false, useHourlyForecast = false, selectedHourTime, scrollTarget,
   selectableHourTimes, onSelectHour, pendingSelectionTime, selectionHint,
   includeAllFutureHours,
+  useExactHours = false,
 }: Props) {
   const { width } = useWindowDimensions();
   const layout = Platform.OS === 'web' && width >= 760 ? DESKTOP_CHART_LAYOUT : PHONE_CHART_LAYOUT;
   const { binWidth } = layout;
   const chartRef = useRef<ScrollViewInstance | null>(null);
   const chartHours = useMemo(
-    () => getChartHours(hours, selectedRange, uvSelectedRange, showFullOutlook, includeAllFutureHours),
-    [hours, selectedRange, uvSelectedRange, showFullOutlook, includeAllFutureHours],
+    () => useExactHours ? hours : getChartHours(hours, selectedRange, uvSelectedRange, showFullOutlook, includeAllFutureHours),
+    [hours, selectedRange, uvSelectedRange, showFullOutlook, includeAllFutureHours, useExactHours],
   );
   const uvValues = chartHours.map((hour) =>
     useHourlyForecast ? hour.hourlyUv ?? hour.uv : hour.uv,

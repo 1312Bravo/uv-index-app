@@ -3,6 +3,26 @@ const test = require('node:test');
 
 const { fetchForecastJson } = require('../node_modules/.cache/uv-scout-domain-tests/services/forecast/fetchForecastJson.js');
 const { getHourlyForecast } = require('../node_modules/.cache/uv-scout-domain-tests/services/forecast/getHourlyForecast.js');
+const { getDailyUvForecast, getForecastDayRange } = require('../node_modules/.cache/uv-scout-domain-tests/domain/forecast/getDailyUvForecast.js');
+
+test('forecast retains both full local days and the final UV endpoint without opening a third day', async (t) => {
+  const originalFetch = global.fetch;
+  t.after(() => { global.fetch = originalFetch; });
+  const now = Date.now() / 1000;
+  const today = getForecastDayRange(now, 'UTC', 0);
+  const tomorrow = getForecastDayRange(now, 'UTC', 1);
+  const times = Array.from({ length: 96 }, (_, index) => today.start - 86400 + index * 3600);
+  global.fetch = async (url) => {
+    assert.equal(new URL(url).searchParams.get('forecast_days'), '3');
+    return { ok: true, json: async () => ({ timezone: 'UTC', hourly: {
+      time: times, uv_index: times.map(() => 1), temperature_2m: times.map(() => 20), cloud_cover: times.map(() => 40),
+    } }) };
+  };
+  const forecast = await getHourlyForecast(46, 14);
+  assert.equal(getDailyUvForecast(forecast.hours, now, 'UTC', 0).complete, true);
+  assert.equal(getDailyUvForecast(forecast.hours, now, 'UTC', 1).complete, true);
+  assert.equal(forecast.hours.at(-1).time, tomorrow.end);
+});
 
 test('forecast requests hourly gust maxima and parses optional values without overriding them', async (t) => {
   const originalFetch = global.fetch;

@@ -2,6 +2,7 @@ import type { ForecastHour, HourlyForecast } from '../../domain/forecast/forecas
 import type { LocationCoordinates } from '../../domain/location/locationTypes';
 import { getDaylightEvents, getLocalDateKey } from '../../domain/daylight/getDaylightEvents';
 import { fetchForecastJson } from './fetchForecastJson';
+import { getForecastDayRange } from '../../domain/forecast/getDailyUvForecast';
 
 type OpenMeteoForecastData = {
   latitude?: unknown;
@@ -46,7 +47,8 @@ export async function getHourlyForecast(
     timezone: 'auto',
     timeformat: 'unixtime',
     past_days: '1',
-    forecast_days: '2',
+    // Include the midnight endpoint needed for tomorrow's final UV interval.
+    forecast_days: '3',
   });
   const data = await fetchForecastJson<OpenMeteoForecastData>(
     `https://api.open-meteo.com/v1/forecast?${params}`,
@@ -86,9 +88,14 @@ export async function getHourlyForecast(
   }
 
   const hours: ForecastHour[] = [];
-  // Keep the full requested forecast for outing planning; charts choose their own window.
-  for (let index = currentIndex - 5; index < times.length; index += 1) {
+  const today = getForecastDayRange(now, data.timezone, 0);
+  const forecastEnd = getForecastDayRange(now, data.timezone, 1).end;
+  const todayIndex = times.findIndex((time) => isNumber(time) && time >= today.start);
+  // Retain all of today for Daily, plus past context near midnight. Keep the
+  // planning horizon capped at tomorrow's end despite requesting a third date.
+  for (let index = Math.max(0, Math.min(currentIndex - 5, todayIndex)); index < times.length; index += 1) {
     const time = times[index];
+    if (isNumber(time) && time > forecastEnd) break;
     const hourlyUv = data.hourly.uv_index[index];
     const hourlyTemperature = data.hourly.temperature_2m[index];
     const hourlyCloudCover = data.hourly.cloud_cover[index];

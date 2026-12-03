@@ -1,5 +1,23 @@
 # Preview the app during development
 
+UV Outlook has Now, Custom time, and Daily modes. Daily offers Today and
+Tomorrow, with hourly UV bars from the first positive value to the last,
+including the nearest zero-UV hour at each end. Tap an available future interval to open
+it in Custom time. Past intervals remain visible context. Incomplete forecasts
+show their available coverage. Category-rounding explanations are omitted from
+all results; categories and protection thresholds retain their calculations.
+
+Daily outlines the orange current hourly bar, with a baseline mark at zero UV.
+Each day uses its own vertical scale. The peak summary and daylight description
+are removed. The detailed UV & weather chart follows the selected day. See
+[Daily view](daily-uv-guidance.md).
+
+Below the Daily plot, zero-UV intervals are skipped and available positive-UV
+hours are divided into four consecutive periods. Boundaries minimize the
+within-period variation in forecast UV; periods can have different lengths.
+Each period shows one local time span and its UV range, with a relative UV-level
+label. See [the grouping rules](../notes/daily-uv-summary.md).
+
 This project uses one Expo app for Android and web. The current screen lets you
 search for a place or use your device location. After selecting one, it shows
 the previous hourly value, Now, and future hours through tomorrow in a

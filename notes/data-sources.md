@@ -1,6 +1,6 @@
 # Data and evidence sources
 
-Updated 2026-11-14. This is the source register for UV Scout. It records the
+Updated 2026-12-03. This is the source register for UV Scout. It records the
 origin of external forecast/location data and evidence used to shape app
 behavior, plus where each source enters the project and how it is interpreted.
 Topic-specific research notes contain the fuller evidence review and rationale.
@@ -16,9 +16,37 @@ re-verified that day.
 
 ## Runtime data providers
 
+Daily UV outlook update, 2026-11-30: the existing Open-Meteo Forecast API request
+now asks for three forecast dates to obtain the midnight endpoint after tomorrow.
+`src/services/forecast/getHourlyForecast.ts` retains all of today plus earlier
+context near midnight and caps data at tomorrow's end. The app's planning
+horizon remains today/tomorrow. `src/domain/forecast/getDailyUvForecast.ts`
+groups original preceding-hour means by local calendar-day overlap, calculates
+the highest hourly mean and its windows, and reports missing coverage.
+`src/features/forecast/DailyUvOverview.tsx` displays the result. This is an app
+summary and display choice; no additional UV model or interpolation is used.
+`src/domain/forecast/getDailyUvGroups.ts` clips hourly means to daylight between
+the existing sunrise/sunset events, skips zero-UV intervals, and partitions
+the remaining chronological means into four contiguous windows by minimizing
+duration-weighted within-window variance. The 2×2 summary shows each window's
+local time span and UV range. Its Low-to-High labels use the window's average
+UV relative to that day's peak; these are descriptive, not UV protection
+categories. Labels and relative thresholds live in
+`src/domain/forecast/dailyUvGroups.json`. This is a UV Scout summary convention
+over the hourly forecast, not extra source detail or a source-issued statistic;
+missing forecast coverage is omitted and disclosed. Daylight boundary hours
+are prorated by overlap, which treats the hourly mean as representative across
+its interval and cannot recover the changing UV level within that hour. No UV
+values are interpolated.
+See the [Daily UV summary rules](daily-uv-summary.md) for the full product
+calculation and its relative-label thresholds.
+Existing source credits, licence, and forecast limitations apply. Category-rounding
+commentary was removed at the user's request; categories and raw protection
+thresholds are unchanged. This supersedes older notes requiring that commentary.
+
 | Source | Data used and how it is used | Where it enters the app | Attribution, licensing, and limits |
 | --- | --- | --- | --- |
-| [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Modelled current and hourly UV, temperature, cloud cover, precipitation, and wind; the selected location's time zone; and the returned latitude/longitude of the forecast grid-cell center. The app requests two forecast days. | `src/services/forecast/getHourlyForecast.ts` supplies chart data. `src/services/location/getLocationTimeZone.ts` already requests Open-Meteo metadata when a location is selected; it now also reads the forecast grid-cell coordinates so the location note can appear without opening a forecast tab. Current values and hourly charts are in `src/features/forecast/`; outing aggregates and guidance are in `src/domain/outing/` and `src/domain/guidance/`. Coordinates are compared with the selected location for the note. Linked credits appear below forecast charts via `src/ui/SourceAttribution.tsx`; Info > Sources gives details and a CC BY 4.0 link. | API definitions and grid-cell coordinate meaning checked 2026-11-07; [terms](https://open-meteo.com/en/terms) and [licence page](https://open-meteo.com/en/licence) checked 2026-10-26. Returned latitude/longitude is the center of the grid cell used for the forecast and may be a few kilometres from the requested point. The displayed distance is UV Scout's great-circle calculation from selected coordinates to that center; it is not a forecast coverage radius. The licence page requires a link near displayed data, CC BY 4.0 credit, and an indication of modifications. The free API is limited to non-commercial use (under 10,000 calls/day, 5,000/hour, and 600/minute; limits apply by IP address and application). UV Scout makes requests directly from each visitor's browser, so a popular public site may encounter shared rate limits. Current conditions are model estimates, not local observations. UV Scout calculates outing summaries, interprets hourly values over outing intervals, and selects the containing hourly UV mean for custom times; those are app choices. UV interval semantics rechecked 2026-11-30; see [the timing review](uv-hourly-timing-review.md). Forecast accuracy and availability are not guaranteed. Recheck terms and capacity before commercial release. |
+| [Open-Meteo Forecast API](https://open-meteo.com/en/docs) | Modelled current and hourly UV, temperature, cloud cover, precipitation, and wind; the selected location's time zone; and the returned latitude/longitude of the forecast grid-cell center. The app displays today and tomorrow, requesting a third date to include the final midnight UV endpoint. | `src/services/forecast/getHourlyForecast.ts` supplies chart data. `src/services/location/getLocationTimeZone.ts` already requests Open-Meteo metadata when a location is selected; it now also reads the forecast grid-cell coordinates so the location note can appear without opening a forecast tab. Current values and hourly charts are in `src/features/forecast/`; outing aggregates and guidance are in `src/domain/outing/` and `src/domain/guidance/`. Coordinates are compared with the selected location for the note. Linked credits appear below forecast charts via `src/ui/SourceAttribution.tsx`; Info > Sources gives details and a CC BY 4.0 link. | API definitions and grid-cell coordinate meaning checked 2026-11-07; [terms](https://open-meteo.com/en/terms) and [licence page](https://open-meteo.com/en/licence) checked 2026-10-26. Returned latitude/longitude is the center of the grid cell used for the forecast and may be a few kilometres from the requested point. The displayed distance is UV Scout's great-circle calculation from selected coordinates to that center; it is not a forecast coverage radius. The licence page requires a link near displayed data, CC BY 4.0 credit, and an indication of modifications. The free API is limited to non-commercial use (under 10,000 calls/day, 5,000/hour, and 600/minute; limits apply by IP address and application). UV Scout makes requests directly from each visitor's browser, so a popular public site may encounter shared rate limits. Current conditions are model estimates, not local observations. UV Scout calculates outing summaries, interprets hourly values over outing intervals, and selects the containing hourly UV mean for custom times; those are app choices. UV interval semantics rechecked 2026-11-30; see [the timing review](uv-hourly-timing-review.md). Forecast accuracy and availability are not guaranteed. Recheck terms and capacity before commercial release. |
 | [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api), using CAMS European and global air-quality forecasts | Current AQI from `current=european_aqi` with its estimate time, plus hourly `european_aqi` samples for selected-outing summaries and returned forecast grid-cell coordinates. The European AQI combines five pollutant indices using the poorest pollutant level. | `src/services/airQuality/getCurrentAirQuality.ts` fetches the current value and `src/services/airQuality/getHourlyAirQualityForecast.ts` fetches hourly values; both parse the returned grid-cell center through `getAirQualityForecastPoint.ts`; `src/domain/airQuality/summarizeOutingAirQuality.ts` calculates selected-window peak, time-weighted average, and hourly range, while `src/domain/airQuality/` validates category bands and provides meanings and activity guidance; `src/domain/airQuality/getOutingAirQualityDescription.ts` summarizes the hourly range and category and frames peak advice with `outingAirQualityDescriptions.json`; `src/features/airQuality/` renders the UV Outlook section, and `src/features/outing/OutingAirQualitySummary.tsx` renders the selected-window summary independently of the UV/weather request. The AQI sections show approximate grid-cell distance and a nearby mapped place name, with coordinates as fallback, above linked Open-Meteo and CAMS ENSEMBLE attribution; attribution also appears in Info > Sources. Category rationale is in [air-quality notes](air-quality.md). | API variables, category bands, model resolution, update frequency, current-condition timing, and attribution checked 2026-11-14. The Air Quality API serves modelled CAMS data, not a local station observation; the CAMS European forecast has hourly resolution at about 11 km and updates every 24 hours; the global forecast has three-hourly resolution at about 45 km and updates every 12 hours, with different forecast lengths. European AQI reflects the poorest index among PM2.5, PM10, NO2, O3, and SO2. Open-Meteo requires clear credit to both Open-Meteo and CAMS ENSEMBLE and CC BY 4.0 attribution; the free API is non-commercial and subject to request limits. See [terms](https://open-meteo.com/en/terms) and [licence](https://open-meteo.com/en/licence); review them again before commercial release. |
 | [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api), using GeoNames place data | Place suggestions and coordinates used after the user selects a search result. The app requests up to five English results and, when a result is in Slovenia, a matching Slovenian-language lookup for its native name and region while keeping the English country. | `src/services/location/searchPlaces.ts`; results and nearby linked credit in `src/features/location/LocationPicker.tsx`; selected-place presentation and linked credit in `src/features/location/LocationSummary.tsx`; further details in Info > Sources. | API language behavior checked 2026-11-14; [licence page](https://open-meteo.com/en/licence) and attribution placement checked 2026-10-22. Results are credited to Open-Meteo and GeoNames near where displayed. The free service is intended for non-commercial use; verify applicable terms/licensing before a commercial release. See [location notes](location.md). |
 | [BigDataCloud client-side reverse-geocoding API](https://www.bigdatacloud.com/free-api/free-reverse-geocode-to-city-api) | Best-effort locality/city label from the calling device's current coordinates only. It labels a place; it does not provide coordinates. | `src/services/location/reverseGeocode.ts`, called for device-location results in `src/features/location/LocationPicker.tsx`. The request asks for the native administrative language, with provider fallback to English; if lookup fails, the app keeps a generic label and coordinates. Provider credit and link are in Info > Sources. | Provider language parameter checked 2026-11-14; endpoint and [fair-use policy](https://www.bigdatacloud.com/docs/article/fair-use-policy-for-free-client-side-reverse-geocoding-api) checked 2026-11-07. The free client endpoint is limited to the calling device's current coordinates obtained with permission; do not send map coordinates or third-party forecast coordinates to it. The implementation sends latitude/longitude alongside request/network signals, which BigDataCloud says it uses to improve its IP-geolocation data. The app does not save a location history. See [location notes](location.md). |
@@ -411,3 +439,31 @@ attribution, licence, model limitations, and usage limits apply.
 5. Record attribution, licensing, uncertainty, geographic scope, and known
    limitations; separate those from UV Scout's product choices.
 6. Update this index and the focused research note alongside the implementation.
+
+## Daily UV guidance (checked 2026-12-03)
+
+The new daily guidance reuses original Open-Meteo hourly UV means and the
+existing calculated sunrise/sunset times. getDailyUvGuidance.ts clips them to
+the selected daylight window and derives trends, peak windows, and lower-UV
+timing options independently of the four display groups. It uses existing
+WHO-backed protection thresholds/actions from uvScoutRecommendationRules.json,
+getHourlyUvGuidance.ts, and uvScoutInsight.json. WHO's UV Index Q&A and its
+Protecting against skin cancer Q&A (16 July 2024) were rechecked on 2026-12-03.
+No external source text is reproduced wholesale and no new provider is added.
+The 30-minute timing filter, 0.2-UVI trend cutoff, and four-run narrative limit
+are UV Scout presentation choices, not clinical or provider standards.
+DailyUvGuidance.tsx renders the result. See [daily guidance evidence and editing
+notes](daily-uv-guidance.md) for exact sources, transformations, and limitations.
+Daily guidance alignment, 2026-12-03: Daily now shares the existing outing
+getUvProtectionInsight action engine in getUvScoutInsight.ts, including the
+WHO-backed protection, reapplication, cloud, and conditional surface rules.
+Only forecast-profile narration and daylight timing options remain Daily
+specific. No new evidence source or health threshold was introduced. See
+[daily guidance audit](daily-uv-guidance.md#shared-guidance-audit-2026-12-03).
+
+Compact guidance presentation, 2026-12-03: Now/Custom/Outing use labeled brief
+messages in uvGuidanceBrief.json and getOutingUvBrief.ts. Shared rule periods,
+durations, coverage, category meanings, and action eligibility are retained.
+getUvBreakdownFacts feeds the same numeric/time facts to full and compact
+wording. This adds no evidence source, interpolation, or protection threshold.
+See [brief editing instructions](../docs/uv-guidance-brief.md).

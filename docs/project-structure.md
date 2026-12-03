@@ -26,7 +26,6 @@ src/
     guidance/hourlyUvGuidance.json Editable single-hour guidance text
     guidance/getHourlyUvGuidance.ts Interprets single-hour UV guidance
     uv/uvCategories.json      Editable UV categories and explanations
-    uv/categoryBoundaryNotes.json Brief notes for rounded category boundaries
     uv/getUvCategory.ts       Validates and interprets the category table
     weather/cloudCoverBands.json Editable cloud-cover descriptions
     weather/getCloudCoverBand.ts Validates and interprets cloud-cover bands
@@ -91,9 +90,7 @@ Keep all five keys unique, the first minimum at zero, and rows in increasing
 threshold order. Labels and thresholds are editable; keys are stable app
 identifiers. Changing the set of keys also requires updating the TypeScript type.
 The interpreter checks the table and rejects invalid UV inputs.
-Edit `src/domain/uv/categoryBoundaryNotes.json` for the small notes shown only
-when rounding crosses the raw UV 3 or 8 protection threshold. The same notes
-appear in UV Outlook and Plan an Outing. Displayed category explanations follow
+Results omit category-rounding commentary. Displayed category explanations follow
 the rounded category; protection actions continue to use the raw UV value.
 
 For the Info screen's cloud-cover ranges, edit
@@ -170,8 +167,7 @@ Those bands are raw UVI below 3, 3 to below 8, and 8 or higher. A cloud
 reminder appears at 76% cover or more only when raw UVI is at least 3;
 cloud cover does not change the protection band. Intensity descriptions match
 the displayed category from `uv/uvCategories.json`. Protection actions use raw
-UV. When category rounding crosses raw UV 3 or 8, a short note explains the
-different action threshold. The displayed category still rounds the UV value
+UV. Results omit internal category-rounding explanations. The displayed category still rounds the UV value
 to a whole number.
 `src/features/forecast/HourlyUvGuidance.tsx` renders the result above the
 hourly chart. The Now bin uses the provider's current model estimate when
@@ -185,6 +181,14 @@ Its precipitation amount and chance refer to the hour preceding that weather
 timestamp. Both the open outlook and the outing forecast refresh every 15
 minutes. Forecast attempts time out after 12 seconds and are retried once
 before showing a retry control.
+
+Daily mode is in `src/features/forecast/DailyUvOverview.tsx`. Its pure calendar,
+peak-window, and coverage calculation is in
+`src/domain/forecast/getDailyUvForecast.ts`. It uses original hourly UV means
+and local midnight bounds. Daily offers Today/Tomorrow and fits the day's bars
+to the screen. Future available intervals open the existing Custom time mode.
+Forecast fetching retains all of today through the endpoint at midnight after
+tomorrow.
 
 | Change | Home |
 | --- | --- |

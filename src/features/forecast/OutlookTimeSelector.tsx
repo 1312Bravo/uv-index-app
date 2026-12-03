@@ -8,13 +8,18 @@ import { OptionScrollList } from '../../ui/OptionScrollList';
 import { uiColors } from '../../ui/visualStyle';
 import { getOutlookTimeSlots } from './getOutlookTimeSlots';
 
+export type OutlookTimeMode = 'now' | 'custom' | 'daily';
+export type DailySummaryRange = 'full-day' | 'remaining-day';
+
 type Props = {
-  mode: 'now' | 'custom';
+  mode: OutlookTimeMode;
   hours: ForecastHour[];
   nowTime: number;
-  onSelectMode: (mode: 'now' | 'custom') => void;
+  onSelectMode: (mode: OutlookTimeMode) => void;
   onSelectHour: (time: number) => void;
   selectedTime: number | null;
+  selectedDayOffset: 0 | 1;
+  onSelectDay: (offset: 0 | 1) => void;
   timezone: string;
 };
 
@@ -41,9 +46,11 @@ function formatDateTime(time: number, timezone: string): string {
 }
 
 export function OutlookTimeSelector({
-  mode, hours, nowTime, onSelectMode, onSelectHour, selectedTime, timezone,
+  mode, hours, nowTime, onSelectMode, onSelectHour, selectedTime, selectedDayOffset, onSelectDay,
+  timezone,
 }: Props) {
   const [isTimeListOpen, setIsTimeListOpen] = useState(false);
+  const [isDayListOpen, setIsDayListOpen] = useState(false);
   const timeSlots = getOutlookTimeSlots(hours, timezone, nowTime);
   const today = getLocalDateKey(nowTime / 1000, timezone);
   const selectedTimeLabel = selectedTime === null
@@ -52,8 +59,8 @@ export function OutlookTimeSelector({
 
   return (
     <View style={styles.section}>
-      <View style={[styles.modeChoices, mode === 'custom' && styles.customModeChoices]}>
-        {(['now', 'custom'] as const).map((choice) => {
+      <View style={[styles.modeChoices, (mode === 'custom' || mode === 'daily') && styles.customModeChoices]}>
+        {(['now', 'custom', 'daily'] as const).map((choice) => {
           const active = mode === choice;
           return (
             <Pressable
@@ -61,31 +68,43 @@ export function OutlookTimeSelector({
               accessibilityRole="button"
               accessibilityState={choice === 'custom'
                 ? { expanded: isTimeListOpen, selected: active }
-                : { selected: active }}
+                : choice === 'daily'
+                  ? { expanded: isDayListOpen, selected: active }
+                  : { selected: active }}
               onPress={() => {
                 if (choice === 'now') {
                   setIsTimeListOpen(false);
-                  onSelectMode('now');
+                  setIsDayListOpen(false);
+                  onSelectMode(choice);
                   return;
                 }
 
-                if (mode === 'custom') {
-                  setIsTimeListOpen((open) => !open);
-                  return;
+                if (choice === 'custom') {
+                  if (mode === 'custom') {
+                    setIsTimeListOpen((open) => !open);
+                    return;
+                  }
+                  setIsTimeListOpen(true);
+                  setIsDayListOpen(false);
+                } else {
+                  if (mode === 'daily') {
+                    setIsDayListOpen((open) => !open);
+                    return;
+                  }
+                  setIsDayListOpen(true);
+                  setIsTimeListOpen(false);
                 }
-
-                onSelectMode('custom');
-                setIsTimeListOpen(true);
+                onSelectMode(choice);
               }}
               style={[styles.modeChoice, active && styles.selectedModeChoice]}
             >
               <View style={styles.modeChoiceContent}>
                 <Text style={[styles.modeText, active && styles.selectedModeText]}>
-                  {choice === 'now' ? 'Now' : 'Custom time'}
+                  {choice === 'now' ? 'Now' : choice === 'custom' ? 'Custom time' : 'Daily'}
                 </Text>
-                {choice === 'custom' && (
+                {(choice === 'custom' || choice === 'daily') && (
                   <Text style={[styles.selectorChevron, active && styles.selectedModeText]}>
-                    {isTimeListOpen ? '⌃' : '⌄'}
+                    {(choice === 'custom' ? isTimeListOpen : isDayListOpen) ? '⌃' : '⌄'}
                   </Text>
                 )}
               </View>
@@ -120,6 +139,25 @@ export function OutlookTimeSelector({
           )}
         </>
       )}
+      {mode === 'daily' && (
+        <>
+          <View style={[choiceFieldLayout, styles.selectedTime]}>
+            <Text style={styles.selectedDayTitle}>{selectedDayOffset === 0 ? 'Today' : 'Tomorrow'}</Text>
+          </View>
+          {isDayListOpen && (
+            <OptionScrollList style={styles.hourList}>
+              {([0, 1] as const).map((offset) => (
+                <ChoiceOption
+                  key={offset}
+                  active={selectedDayOffset === offset}
+                  label={offset === 0 ? 'Today' : 'Tomorrow'}
+                  onPress={() => onSelectDay(offset)}
+                />
+              ))}
+            </OptionScrollList>
+          )}
+        </>
+      )}
     </View>
   );
 }
@@ -136,6 +174,7 @@ const styles = StyleSheet.create({
   dayLabel: { color: uiColors.muted, fontSize: 12, paddingBottom: 4, paddingHorizontal: 6, paddingTop: 8 },
   selectedTime: { alignItems: 'center', justifyContent: 'center', marginTop: 12, minHeight: 36 },
   selectorValue: { color: uiColors.secondary, flex: 1, fontSize: 14, lineHeight: 20, textAlign: 'center' },
+  selectedDayTitle: { color: uiColors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   selectorChevron: { color: uiColors.muted, fontSize: 15, lineHeight: 17 },
   hourList: { marginTop: 4 },
 });

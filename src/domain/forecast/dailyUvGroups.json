@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "intensityBands": [
+    { "key": "low", "label": "Low", "maximumPeakShare": 0.25 },
+    { "key": "low-mid", "label": "Low–mid", "maximumPeakShare": 0.5 },
+    { "key": "mid-high", "label": "Mid–high", "maximumPeakShare": 0.75 },
+    { "key": "high", "label": "High", "maximumPeakShare": 1 }
+  ],
+  "groupCount": 4
+}

@@ -76,7 +76,7 @@ export function HourlyUvGuidance({
 }) {
   const { width } = useWindowDimensions();
   const isWideWeb = Platform.OS === 'web' && width >= 760;
-  const guidancePoints = [guidance.meaning, ...guidance.actions];
+  const guidancePoints = guidance.briefBullets;
 
   return (
     <View style={styles.section}>
@@ -98,9 +98,6 @@ export function HourlyUvGuidance({
           <Text style={[styles.readingLabel, styles.uvIndexLabel]}>UV INDEX</Text>
           <Text style={styles.uvValue}>{guidance.uv.toFixed(1)}</Text>
           <Text style={styles.category}>{guidance.category}</Text>
-          {guidance.categoryNote && (
-            <Text style={styles.categoryNote}>{guidance.categoryNote}</Text>
-          )}
           {isCurrent && estimateTime !== null && (
             <Text style={styles.currentEstimateTime}>
               Latest estimate: {formatEstimateTime(estimateTime, timezone)}
@@ -114,15 +111,9 @@ export function HourlyUvGuidance({
             {guidancePoints.map((point, index) => (
               <View key={index} style={styles.actionRow}>
                 <Text style={styles.marker}>-</Text>
-                <Text style={styles.actionText}>{point}</Text>
+                <Text style={styles.actionText}><Text style={styles.actionLabel}>{point.title}: </Text>{point.text}</Text>
               </View>
             ))}
-            {guidance.cloudNote && (
-              <View style={styles.actionRow}>
-                <Text style={styles.marker}>-</Text>
-                <Text style={styles.note}>{guidance.cloudNote}</Text>
-              </View>
-            )}
           </View>
         </View>
       </View>
@@ -183,13 +174,12 @@ const styles = StyleSheet.create({
   airQualityDivider: { alignSelf: 'stretch', backgroundColor: uiColors.line, height: 1, marginTop: 16, width: '100%' },
   weatherSection: { borderTopColor: uiColors.line, borderTopWidth: 1, marginTop: 16 },
   category: { color: uiColors.accent, fontSize: 15, fontWeight: '500' },
-  categoryNote: { color: uiColors.muted, fontSize: 11, marginTop: 4, textAlign: 'center' },
   protection: { alignSelf: 'center', maxWidth: 700, width: '100%' },
   actions: { marginTop: 7, rowGap: 5 },
   // Web-only intrinsic sizing keeps the list left-aligned while centering its widest line.
   webActions: { alignSelf: 'center', maxWidth: '100%', width: 'max-content' as any },
   actionRow: { alignItems: 'flex-start', alignSelf: 'stretch', flexDirection: 'row' },
   marker: { color: uiColors.secondary, fontSize: 12, lineHeight: 16, marginRight: 5, width: 8 },
+  actionLabel: { fontWeight: '600' },
   actionText: { color: uiColors.body, flex: 1, fontSize: 13, lineHeight: 19 },
-  note: { color: uiColors.muted, flex: 1, fontSize: 12, lineHeight: 17 },
 });

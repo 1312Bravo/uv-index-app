@@ -12,6 +12,10 @@
     "outDir": "node_modules/.cache/uv-scout-domain-tests"
   },
   "include": [
+    "src/domain/guidance/getOutingUvBrief.ts",
+    "src/domain/guidance/getDailyUvGuidance.ts",
+    "src/domain/forecast/getDailyUvForecast.ts",
+    "src/domain/forecast/getDailyUvGroups.ts",
     "src/features/forecast/getOutlookTimeSlots.ts",
     "src/domain/forecast/forecastTypes.ts",
     "src/domain/daylight/daylightTypes.ts",

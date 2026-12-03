@@ -63,8 +63,8 @@ helps people plan outdoor time around the current and forecast UV index.
   cover the preceding hour; custom-time guidance names the selected interval.
 - Keep decimal UV category rounding as agreed, with five display levels: Low,
   Moderate, High, Very high, and Extreme. Intensity wording matches the displayed
-  category. Protection actions use raw UV thresholds at 3 and 8; a brief note
-  appears only when rounding crosses one of those action thresholds.
+  category. Protection actions use raw UV thresholds at 3 and 8. Omit internal
+  category-rounding explanations from all user-facing results.
 - For a custom half-hour UV selection, label weather with its actual hourly
   timestamp. Show the preceding-hour period for its precipitation amount and
   chance instead of presenting these values as a half-hour weather forecast.
@@ -103,6 +103,24 @@ helps people plan outdoor time around the current and forecast UV index.
   describes the grid-cell-center offset, not a forecast coverage radius.
 - If the user switches from Now to a scheduled outing, offer only future times
   relative to the current time at the selected location.
+- UV Outlook's Daily mode sits beside Now and Custom time. Its tab expands a
+  Today/Tomorrow selector like Custom time. The plot shows positive-UV hours
+  with the nearest zero-UV hour on each edge, fitted to the screen. Future
+  intervals open Custom
+  time when tapped. Daily includes past hours as context and respects DST.
+  Fetch the final midnight UV endpoint while keeping the planning horizon
+  through tomorrow's end.
+- Daily outlines the existing orange current hourly bar and adds a short
+  baseline mark only at zero UV, without a Now label. The peak value summary
+  and daylight description section are removed. Values appear above bars and
+  source endpoint times below. Zero UV has zero bar height. Each day scales
+  independently, with full-opacity bars. The detailed UV & weather chart
+  follows the selected day.
+- Below the Daily plot, skip zero-UV intervals and partition positive daylight
+  means into four consecutive periods that minimize within-period UV variation.
+  Show each period's local time span and UV range, with a relative UV-level
+  label. Today offers Full day and Rest of today, defaulting to Rest of today;
+  Tomorrow uses Full day.
 - UV Outlook shows a horizontal UV trend from one earlier hourly bin through
   the end of tomorrow. Its initial position keeps Now near the left. The chart
   crosses local day boundaries. Now and Custom time controls above the UV reading
@@ -151,8 +169,8 @@ helps people plan outdoor time around the current and forecast UV index.
   reapplication guidance appears whenever
   sunscreen is recommended, not only after two hours of elevated forecast UV.
   Cloud and reflective-surface notes are visually secondary. The 2x2
-  card still shows the average. A small note explains when the rounded display
-  category crosses a raw-UVI protection threshold. This is not a personal dose or medical-risk
+  card still shows the average. Omit category-rounding commentary.
+  This is not a personal dose or medical-risk
   calculation. Do not present the WHO table as an outing-specific algorithm.
   Default planning requires no extra protection-context choices; unknown
   conditions stay conditional.
@@ -664,3 +682,13 @@ calculation, supported platform versions, and the final visual polish.
   with one selected-time icon: sun by day, moon at night. Documented that the
   moon is illustrative only, plus astronomical sources and polar-latitude
   limitations.
+
+Daily outlook refinement (2026-12-03): both Daily charts always show the full
+selected day with completed hours muted. Full day / Rest of today now lives
+inside UV Summary and changes only the four summary groups.
+- [x] Add independent daily UV guidance below UV Summary: daylight timing
+  suggestions, hourly trends and peaks, timed protection, and sunscreen advice.
+  Use the shared protection rules and follow Full day / Rest of today.
+
+- [x] Use compact labeled UV guidance in Now, Custom time, Daily, and Plan an
+  Outing. Retain the full advice meaning, explanations, timing, and coverage.

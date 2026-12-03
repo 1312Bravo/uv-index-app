@@ -3,6 +3,55 @@
 See the [source register](data-sources.md) for provider fields, code paths,
 attribution, and limitations.
 
+## Daily outlook, 2026-11-30
+
+The Daily mode tab expands Today/Tomorrow choices like Custom time, with Today
+selected by default. The expanded selector shows only the selected day name in
+a subtle style. The overview uses original hourly UV means. Each day
+scales independently to its own peak, with a minimum scale maximum of 3.
+Orange bars show UV. The current hourly bar keeps its normal color and height,
+with a thin dark underline below the baseline. There is no Now label. Zero UV
+has zero bar height. The horizontal window runs from the nearest zero-UV hour
+before the first positive value through the nearest zero-UV hour after the last
+positive value. If the day has no positive values, retain its full available
+range.
+The peak value summary and daylight description have been removed. Each bar
+shows its UV value above and its source endpoint time below, like the detailed
+chart. The detailed chart retains its focused hourly bin and current sun/moon
+trace, and follows the overview directly.
+Below the plot, summary values exclude night and zero-UV intervals. The
+remaining hourly means are divided into four consecutive time windows using a
+minimum-within-group-variation partition, so group lengths can vary. Each group
+shows its one local time span and UV range. Low-to-High labels use each window's
+average UV relative to that day's peak; they are descriptive labels, not UV
+protection categories. Today offers Full day and Rest of today, defaulting to
+Rest of today; this choice also filters both charts to the current interval and
+the remaining forecast. Tomorrow summarizes the full day. See the [Daily UV summary
+rules](daily-uv-summary.md) for the grouping calculation and label interpretation.
+
+The detailed chart includes source endpoints after the day's initial midnight
+through the following midnight. UV means thus cover exactly the selected day.
+Weather retains its actual source timestamps, including the ending midnight
+record. The current-time sun/moon marker appears only when now is in the visible
+trace; no fictional selected time is assigned to Tomorrow. Future bars still
+open Custom time.
+
+Daily is a third mode beside Now and Custom time. Its tab expands the
+Today/Tomorrow choices. The chart shows original hourly UV means over the
+positive-UV daytime window and one zero-UV hour at each edge. Day boundaries
+use the selected location's IANA zone, including 23/25-hour DST days. Available
+future intervals open Custom time when tapped.
+Missing data is not treated as zero; show available day coverage. The existing
+single-time guidance and weather chart appear in Now and Custom time modes.
+
+The service retains today's early hours and requests three forecast dates to
+obtain the UV endpoint at midnight following tomorrow. It caps retained data
+at that endpoint so planner choices remain within today and tomorrow.
+
+Category-rounding explanations have been removed from all result views and
+guidance output. The rounding convention and raw protection thresholds remain
+as previously agreed. This supersedes older notes requiring a boundary comment.
+
 - Use Open-Meteo for the non-commercial prototype's UV Index and outdoor
   temperature forecast, alongside its existing place search.
 - The choice avoids client-side API-key handling; it does not establish that

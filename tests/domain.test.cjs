@@ -265,20 +265,16 @@ test('single-hour descriptions match the displayed category while actions use ra
 
   assert.equal(atRoundingBoundary.category, 'Moderate');
   assert.equal(atRoundingBoundary.meaning, moderate.meaning);
-  assert.match(atRoundingBoundary.categoryNote, /protection advice starts at UV 3/i);
   assert.equal(low.category, 'Moderate');
   assert.equal(low.meaning, moderate.meaning);
   assert.notEqual(low.meaning, belowRoundingBoundary.meaning);
   assert.match(low.actions[0], /no extra sun protection/i);
   assert.match(moderate.actions.join(' '), /SPF 30\+/i);
   assert.equal(nearHigh.meaning, high.meaning);
-  assert.equal(nearHigh.categoryNote, null);
   assert.equal(nearVeryHigh.meaning, veryHigh.meaning);
-  assert.match(nearVeryHigh.categoryNote, /extra protection starts at UV 8/i);
   assert.doesNotMatch(nearVeryHigh.actions.join(' '), /limit direct sun/i);
   assert.match(veryHigh.actions.join(' '), /limit direct sun/i);
   assert.equal(nearExtreme.meaning, extreme.meaning);
-  assert.equal(extreme.categoryNote, null);
 });
 
 test('single-hour cloud reminder follows the UV and cloud thresholds', () => {
@@ -648,16 +644,15 @@ test('protection rules use raw UV 3 and 8 boundaries', () => {
   assert.equal(adviceAt(8).practicalGuidance.some(({ title }) => title === 'Strongest hours'), true);
 });
 
-test('rounded categories explain only cross-threshold protection differences', () => {
+test('UV guidance omits category-rounding explanations', () => {
+  for (const uv of [2.4, 2.9, 3, 7.9, 8]) {
+    assert.equal('categoryNote' in getHourlyUvGuidance(uv, null), false);
+    assert.equal('categoryNote' in getUvScoutInsight(summarize([hour(0, uv)], 0, 3600), 'UTC'), false);
+  }
   const adviceAt = (uv) => getUvScoutInsight(summarize([hour(0, uv)], 0, 3600), 'UTC');
 
-  assert.equal(adviceAt(2.4).categoryNote, null);
-  assert.match(adviceAt(2.9).categoryNote, /protection advice starts at UV 3/i);
   assert.match(adviceAt(2.9).takeaway, /no extra sun protection/i);
-  assert.equal(adviceAt(3).categoryNote, null);
-  assert.match(adviceAt(7.9).categoryNote, /extra protection starts at UV 8/i);
   assert.equal(adviceAt(7.9).practicalGuidance.some(({ title }) => title === 'Strongest hours'), false);
-  assert.equal(adviceAt(8).categoryNote, null);
 });
 
 test('a brief UV 8 window does not describe a mostly low-UV outing as all high UV', () => {
@@ -720,4 +715,56 @@ test('separated elevated periods stay distinct and long timing lists stay brief'
   assert.match(separated.practicalGuidance.find(({ title }) => title === 'Reapply sunscreen').text,
     /reapply at least every two hours/i);
   assert.doesNotMatch(sunscreen.text, /continuous|extended elevated/i);
+});
+
+const { getOutingUvBrief } = require(`${domainBuild}/guidance/getOutingUvBrief.js`);
+
+test('Now and Custom briefing retain category meanings and raw protection thresholds', () => {
+  const low = getHourlyUvGuidance(2.8, 90);
+  assert.equal(low.briefBullets[0].text, low.meaning);
+  assert.equal(low.briefBullets.some(({ title }) => title === 'Sunscreen'), false);
+  assert.equal(low.briefBullets.some(({ title }) => title === 'Cloudy hours'), false);
+  for (const uv of [3, 7.9, 8]) {
+    const result = getHourlyUvGuidance(uv, 90);
+    const joined = result.briefBullets.map(({ text }) => text).join(' ');
+    for (const phrase of ['cover exposed skin', 'broad-brimmed hat', 'UV-protective sunglasses', 'SPF 30+', 'generously', 'uncovered skin', 'before going outside']) {
+      assert.ok(joined.toLowerCase().includes(phrase.toLowerCase()), phrase);
+    }
+    assert.equal(result.briefBullets.filter(({ title }) => title === 'Cloudy hours').length, 1);
+    assert.equal(result.briefBullets.some(({ title }) => title === 'Extra care'), uv >= 8);
+  }
+});
+
+test('Compact outing retains a brief high peak, lower-UV hours, sunscreen qualifiers, and duration', () => {
+  const summary = summarize([hour(0, 9), hour(3600, 1), hour(7200, 1), hour(10800, 1)], 0, 14400);
+  const full = getUvScoutInsight(summary, 'UTC');
+  const brief = getOutingUvBrief(summary, full, 'UTC');
+  const opening = brief.takeawayBullets.map(({ text }) => text).join(' ');
+  assert.match(opening, /peak category Very high/);
+  assert.match(opening, /UV 8\+.*limit direct sun/);
+  assert.match(opening, /UV below 3.*most people.*no extra/);
+  const highest = brief.breakdown.find(({ title }) => title === 'Highest UV');
+  assert.match(highest.text, /9.0.*12:00 AM-1:00 AM.*1 hour/);
+  assert.match(brief.breakdown.find(({ title }) => title === 'Lowest UV').text, /3 hours/);
+  const sunscreen = brief.practicalGuidance.find(({ title }) => title === 'Sunscreen').text;
+  for (const phrase of ['Before the outing', 'broad-spectrum', 'SPF 30+', 'generously', 'uncovered skin']) assert.ok(sunscreen.toLowerCase().includes(phrase.toLowerCase()), phrase);
+  const reapply = brief.practicalGuidance.find(({ title }) => title === 'Reapply sunscreen').text;
+  for (const phrase of ['If using sunscreen', 'product label', 'at least every 2 hours', 'swimming', 'sweating', 'towel drying']) assert.ok(reapply.includes(phrase));
+  assert.equal(brief.contextNotes.length, full.contextNotes.length);
+});
+
+test('Compact outing preserves missing coverage, gaps, and weekday timing across midnight', () => {
+  const start = Date.parse('2026-01-01T23:00:00Z') / 1000;
+  const summary = summarize([hour(start, 9), hour(start + 7200, 9), hour(start + 10800, 1)], start, start + 14400);
+  const full = getUvScoutInsight(summary, 'UTC');
+  const brief = getOutingUvBrief(summary, full, 'UTC');
+  assert.match(brief.coverageMessage, /3 hours of 4 hours.*remaining hours have no forecast/);
+  const timing = brief.takeawayBullets.map(({ text }) => text).join(' ');
+  assert.match(timing, /Thursday 11:00 PM/);
+  assert.match(timing, /Friday/);
+  const extra = brief.practicalGuidance.find(({ title }) => title === 'Strongest hours');
+  assert.ok(extra.subItems.includes('2 separate periods'));
+  assert.match(extra.text, /2 hours/);
+  const cloud = brief.contextNotes.find(({ title }) => title === 'Cloudy hours');
+  assert.equal(cloud?.text, full.contextNotes.find(({ title }) => title === 'Cloudy hours')?.text);
 });

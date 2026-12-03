@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "minimumTimingWindowMinutes": 30,
+  "minimumTrendChangeUv": 0.2,
+  "maximumTrendSegments": 4,
+  "titles": {
+    "pattern": "Through the day",
+    "peak": "Strongest UV"
+  },
+  "messages": {
+    "strength": "UV reaches {peakUv} ({category}).",
+    "lowerWindows": "For lower UV during daylight, consider {periods}, when forecast UV stays below {threshold}.",
+    "allLow": "UV stays below {threshold} across the covered daylight hours. You have flexibility to choose when to head out based on UV.",
+    "lowestWindows": "The lowest forecast UV is around {uv} during {periods}. These hours have less UV than the peak, but sun protection is still needed.",
+    "noLowerWindow": "UV stays at {threshold} or higher across the covered daylight hours. Plan protection for your outing and use shade, especially during the strongest hours.",
+    "noUsefulWindow": "No lower-UV daylight window of at least {minutes} minutes is available in this forecast range. Use the hourly chart to plan around the strongest hours.",
+    "steady": "Forecast UV stays around {uv} across the covered daylight hours.",
+    "rising": "Hourly UV rises from {startUv} to {endUv} over {periods}",
+    "falling": "Hourly UV falls from {startUv} to {endUv} over {periods}",
+    "variable": "UV varies between {minimumUv} and {peakUv}, with several rises and falls. Check the hourly chart for the changing pattern.",
+    "flatChanges": "UV varies slightly from {startUv} at the start to {endUv} at the end of the covered daylight hours.",
+    "peak": "The highest hourly UV is {peakUv} ({category}), during {periods}. {meaning}",
+    "partial": "Some daylight hours have no UV forecast. Timing suggestions and advice cover available hours only; gaps are not treated as low UV.",
+    "noDaylight": "No daylight remains in this range.",
+    "noForecast": "Daylight UV guidance is unavailable because this range has no valid UV forecast.",
+    "daylightUnavailable": "Daylight timing is unavailable, so lower-UV daylight suggestions cannot be calculated. Use the hourly forecast for UV information."
+  },
+  "briefLabels": {
+    "peak": "Peak UV",
+    "lower": "Lower-UV daylight options",
+    "lowest": "Lowest-UV daylight options",
+    "flexible": "Daylight options",
+    "protection": "Sun protection",
+    "rise": "Rise",
+    "decline": "Decline",
+    "steady": "Steady UV",
+    "variable": "Changing UV",
+    "peakPeriod": "Strongest UV"
+  },
+  "briefMessages": {
+    "peak": "{peakUv} · {category}",
+    "lower": "{periods} · UV below {threshold}",
+    "lowest": "{periods} · UV around {uv} · protection still needed",
+    "flexible": "UV below {threshold} across covered daylight hours · flexibility to choose when to head out",
+    "noLower": "UV {threshold}+ across covered daylight hours · plan protection and shade, especially during the strongest hours",
+    "noUseful": "No lower-UV daylight window of {minutes}+ minutes in this range · check the hourly chart to plan around the strongest hours",
+    "protection": "{periods} · UV {threshold}+",
+    "change": "{periods} · hourly UV {startUv} → {endUv}",
+    "steady": "Around {uv} across covered daylight hours",
+    "variable": "Hourly UV {minimumUv}–{peakUv} · several rises and falls · check the hourly chart",
+    "smallChanges": "Hourly UV {startUv} → {endUv} · small changes across covered daylight hours",
+    "peakPeriod": "{periods} · hourly UV {peakUv}, {category}",
+    "sunscreen": "Before the first UV 3+ period at {start} · broad-spectrum SPF 30+ · apply generously to uncovered skin",
+    "clothing": "{periods} · cover exposed skin, wear a broad-brimmed hat and UV-protective sunglasses, and seek shade",
+    "extra": "{periods} · UV {threshold}+ · limit direct sun and prioritize shade. Keep the other protection steps in place.",
+    "reapply": "Follow the product label · at least every 2 hours · sooner after swimming, sweating, or towel drying"
+  }
+}

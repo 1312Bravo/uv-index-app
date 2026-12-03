@@ -3,6 +3,7 @@ import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } fro
 import type { OutingUvInterval } from '../../domain/outing/outingUvIntervals';
 import { getUvCategory } from '../../domain/uv/getUvCategory';
 import { uiColors } from '../../ui/visualStyle';
+import { uvChartStyle } from '../../ui/uvChartStyle';
 
 type Props = {
   hours: OutingUvInterval[];
@@ -10,10 +11,10 @@ type Props = {
 };
 
 const PHONE_BIN_WIDTH = 58;
-const PHONE_BAR_WIDTH = 18;
+const PHONE_BAR_WIDTH = uvChartStyle.phoneBarWidth;
 const PHONE_BAR_HEIGHT = 48;
 const DESKTOP_BIN_WIDTH = 90;
-const DESKTOP_BAR_WIDTH = 32;
+const DESKTOP_BAR_WIDTH = uvChartStyle.desktopBarWidth;
 const DESKTOP_BAR_HEIGHT = 72;
 const PHONE_VALUE_GROUP_HEIGHT = 30;
 const DESKTOP_VALUE_GROUP_HEIGHT = 38;
@@ -25,7 +26,7 @@ function formatReadingTime(time: number, timezone: string) {
     hour: 'numeric', minute: '2-digit', hour12: true, timeZone: timezone,
   }).formatToParts(new Date(time * 1000));
   const part = (type: string) => parts.find((item) => item.type === type)?.value ?? '';
-  return { clock: `${part('hour')}:${part('minute')}`, period: part('dayPeriod') };
+  return { clock: part('minute') === '00' ? part('hour') : `${part('hour')}:${part('minute')}`, period: part('dayPeriod') };
 }
 
 function formatReadingDay(time: number, timezone: string): string {
@@ -41,7 +42,7 @@ function formatWeekday(time: number, timezone: string): string {
 
 export function OutingUvTimeline({ hours, timezone }: Props) {
   const { width } = useWindowDimensions();
-  const isWideWeb = Platform.OS === 'web' && width >= 760;
+  const isWideWeb = Platform.OS === 'web' && width >= uvChartStyle.desktopBreakpoint;
   const binWidth = isWideWeb ? DESKTOP_BIN_WIDTH : PHONE_BIN_WIDTH;
   const barWidth = isWideWeb ? DESKTOP_BAR_WIDTH : PHONE_BAR_WIDTH;
   const barHeight = isWideWeb ? DESKTOP_BAR_HEIGHT : PHONE_BAR_HEIGHT;
@@ -89,8 +90,7 @@ export function OutingUvTimeline({ hours, timezone }: Props) {
                 </View>
                 <View style={[styles.bar, { height, width: barWidth }]} />
               </View>
-              <Text style={[styles.clock, isWideWeb && styles.desktopClock]}>{clock}</Text>
-              <Text style={[styles.period, isWideWeb && styles.desktopPeriod]}>{period}</Text>
+              <Text style={[styles.clock, isWideWeb && styles.desktopClock]}>{clock} {period}</Text>
               <Text style={[styles.day, { width: binWidth }]}>
                   {index === 0 || day !== previousDay ? formatWeekday(hour.sourceTime, timezone) : ' '}
               </Text>
@@ -118,7 +118,5 @@ const styles = StyleSheet.create({
   bar: { backgroundColor: uiColors.accent, borderRadius: 3 },
   clock: { color: uiColors.secondary, fontSize: 11, marginTop: 5, textAlign: 'center' },
   desktopClock: { fontSize: 12 },
-  period: { color: uiColors.muted, fontSize: 10, textAlign: 'center' },
-  desktopPeriod: { fontSize: 11 },
   day: { color: uiColors.muted, fontSize: 9, marginTop: 3, minHeight: 13, textAlign: 'center' },
 });

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "labels": { "meaning": "Meaning", "low": "Low UV", "clothing": "Clothing and shade", "sunscreen": "Sunscreen", "extra": "Extra care", "cloud": "Cloudy hours", "profile": "UV forecast", "timing": "Protection timing", "coverage": "Coverage" },
+  "actions": {
+    "low": "For most people, no extra sun protection needed at this UV level",
+    "clothing": "Cover exposed skin · broad-brimmed hat · UV-protective sunglasses · use shade",
+    "clothingHigh": "Cover exposed skin · broad-brimmed hat · UV-protective sunglasses",
+    "sunscreen": "Broad-spectrum SPF 30+ · apply generously to uncovered skin",
+    "sunscreenBeforeOutside": "Broad-spectrum SPF 30+ · apply generously to uncovered skin before going outside",
+    "extra": "Limit direct sun · prioritize shade · keep other protection steps in place",
+    "cloud": "Heavy cloud cover does not replace UV protection",
+    "reapply": "If using sunscreen, follow the product label · at least every 2 hours · sooner after swimming, sweating, or towel drying"
+  },
+  "opening": {
+    "profile": "UV {minimumUv}–{peakUv} · average {averageUv} · peak category {category}",
+    "steady": "UV {uv} throughout {coveredDuration} with forecast data · average {averageUv}",
+    "lowComplete": "UV below 3 throughout the outing · for most people, no extra sun protection needed",
+    "lowPartial": "UV below 3 during {duration} with forecast data · for most people, no extra sun protection needed during those hours",
+    "coverage": "{coveredDuration} of {plannedDuration} covered · remaining hours have no forecast"
+  },
+  "timing": {
+    "below-3": "Around {start} to around {end} · UV below 3 · for most people, no extra sun protection needed",
+    "3-to-8": "Around {start} to around {end} · UV 3 to below 8 · cover skin, protect eyes, use shade and SPF 30+ on uncovered skin",
+    "8-plus": "Around {start} to around {end} · UV 8+ · cover skin, protect eyes, use SPF 30+ on uncovered skin · prioritize shade and limit direct sun"
+  },
+  "groupedTiming": {
+    "below-3": "{periods} · UV below 3 · for most people, no extra sun protection needed",
+    "3-to-8": "{periods} · UV 3 to below 8 · cover skin, protect eyes, use shade and SPF 30+ on uncovered skin",
+    "8-plus": "{periods} · UV 8+ · cover skin, protect eyes, use SPF 30+ on uncovered skin · prioritize shade and limit direct sun"
+  },
+  "breakdown": {
+    "steady": { "title": "Steady UV", "text": "UV {uv} · {coveredDuration} covered · average {averageUv}" },
+    "startEndAverage": { "title": "UV change", "text": "{startUv} → {endUv} · average {averageUv}" },
+    "highest": { "title": "Highest UV", "text": "{uv} · {periods} · about {duration} total" },
+    "lowest": { "title": "Lowest UV", "text": "{uv} · {periods} · about {duration} total" },
+    "betweenSingle": { "title": "Other hours", "text": "UV {uv} · about {duration} total" },
+    "betweenRange": { "title": "Other hours", "text": "UV {minimumUv}–{maximumUv} · about {duration} total" },
+    "lowerUv": { "title": "Lower UV", "text": "UV below 3 · {periods} · about {duration} total" }
+  },
+  "protection": {
+    "sunscreenAtStart": "Before the outing · UV 3+ at the start · {action}",
+    "sunscreenLater": "Before the first UV 3+ period at {start} · {action}",
+    "elevated": "{periods} · UV 3+ · about {duration} total",
+    "extra": "{periods} · UV 8+ · about {duration} total"
+  }
+}

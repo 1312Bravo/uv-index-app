@@ -7,7 +7,8 @@ import { SourceAttribution } from '../../ui/SourceAttribution';
 import { uiColors, uiType } from '../../ui/visualStyle';
 import { ForecastError } from './ForecastError';
 import { HourlyUvGuidance } from './HourlyUvGuidance';
-import { OutlookTimeSelector } from './OutlookTimeSelector';
+import { OutlookTimeSelector, type DailySummaryRange, type OutlookTimeMode } from './OutlookTimeSelector';
+import { DailyUvOutlook } from './DailyUvOutlook';
 import { getForecastHourForTime, getOutlookTimeSlots } from './getOutlookTimeSlots';
 import { useHourlyForecast } from './useHourlyForecast';
 import { HourlyUvBarChart } from './HourlyUvBarChart';
@@ -21,11 +22,12 @@ type Props = {
 };
 
 const INITIAL_SCROLL_HOURS = 2;
-type OutlookTimeMode = 'now' | 'custom';
 
 export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) {
   const [currentTime, setCurrentTime] = useState(() => Date.now());
   const [timeMode, setTimeMode] = useState<OutlookTimeMode>('now');
+  const [dailyDayOffset, setDailyDayOffset] = useState<0 | 1>(0);
+  const [dailySummaryRange, setDailySummaryRange] = useState<DailySummaryRange>('remaining-day');
   const [selectedTime, setSelectedTime] = useState<number | null>(null);
   const [scrollTarget, setScrollTarget] = useState<{ time: number } | undefined>();
   const refreshSlot = Math.floor(currentTime / (15 * 60_000));
@@ -88,92 +90,112 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
       {error && <ForecastError message={error} onRetry={retry} />}
       {forecast && (
         <>
-          {selectedHour && (
+          <OutlookTimeSelector
+            mode={timeMode}
+            hours={forecast.hours}
+            nowTime={currentTime}
+            onSelectMode={(mode) => {
+              setTimeMode(mode);
+              if (mode === 'now') setScrollTarget(undefined);
+              const selectedTimeIsAvailable = customTimeSlots.some((slot) =>
+                slot.time === selectedTime,
+              );
+              if (mode === 'custom' && !selectedTimeIsAvailable) {
+                const firstFutureSlot = customTimeSlots[0];
+                if (firstFutureSlot) setSelectedTime(firstFutureSlot.time);
+              }
+            }}
+            onSelectHour={(time) => {
+              setSelectedTime(time);
+              const uv = getUvForecastAtTime(forecast.hours, time);
+              setScrollTarget(uv ? { time: uv.periodEnd } : undefined);
+            }}
+            selectedTime={selectedCustomTime}
+            selectedDayOffset={dailyDayOffset}
+            onSelectDay={setDailyDayOffset}
+            timezone={forecast.timezone}
+          />
+          <View style={[styles.selectorDivider, timeMode === 'now' && styles.nowSelectorDivider]} />
+          {timeMode === 'daily' ? (
+            <DailyUvOutlook
+              forecast={forecast}
+              dayOffset={dailyDayOffset}
+              summaryRange={dailySummaryRange}
+              onSelectSummaryRange={setDailySummaryRange}
+              latitude={latitude}
+              longitude={longitude}
+              now={currentTime / 1000}
+              selectableTimes={selectableHourTimes}
+              onSelectHour={(sourceTime) => {
+                const customTime = chartTimeSelections.get(sourceTime);
+                if (customTime === undefined) return;
+                setSelectedTime(customTime);
+                setTimeMode('custom');
+                setScrollTarget({ time: sourceTime });
+              }}
+            />
+          ) : (
             <>
-              <OutlookTimeSelector
-                mode={timeMode}
+              {hourlyGuidance && selectedHour && (
+                <HourlyUvGuidance
+                  guidance={hourlyGuidance}
+                  estimateTime={forecast.currentConditionsTime}
+                  forecastHourTime={timeMode === 'now' ? selectedHour.time : selectedCustomTime ?? selectedHour.time}
+                  isCurrent={timeMode === 'now'}
+                  uvPeriod={customUvForecast ? { start: customUvForecast.periodStart, end: customUvForecast.periodEnd } : undefined}
+                  timezone={forecast.timezone}
+                  currentAirQuality={{ ...currentAirQuality, selectedPoint: { latitude, longitude } }}
+                  currentWeather={timeMode === 'now' ? {
+                    temperature: selectedHour.temperature,
+                    cloudCover: selectedHour.cloudCover,
+                    windSpeed: selectedHour.windSpeed,
+                    windGust: forecast.currentWindGust ?? null,
+                    precipitation: forecast.currentPrecipitation,
+                    precipitationInterval: forecast.currentPrecipitationInterval,
+                    precipitationTime: forecast.currentPrecipitationTime,
+                    timezone: forecast.timezone,
+                  } : undefined}
+                  forecastWeather={timeMode === 'custom' && selectedCustomTime !== null ? {
+                    time: selectedHour.time,
+                    temperature: selectedHour.temperature,
+                    cloudCover: selectedHour.hourlyCloudCover ?? selectedHour.cloudCover,
+                    precipitationProbability: selectedHour.precipitationProbability,
+                    precipitation: selectedHour.precipitation,
+                    windSpeed: selectedHour.windSpeed,
+                    windGust: selectedHour.windGust,
+                    timezone: forecast.timezone,
+                  } : undefined}
+                />
+              )}
+              {!hourlyGuidance && <Text style={styles.message}>UV estimate unavailable.</Text>}
+              <Text style={styles.heading}><Text style={{ color: uiColors.accent }}>UV</Text> &amp; weather by hour</Text>
+              <HourlyUvBarChart
+                latitude={latitude}
+                longitude={longitude}
                 hours={forecast.hours}
-                nowTime={currentTime}
-                onSelectMode={(mode) => {
-                  setTimeMode(mode);
-                  if (mode === 'now') setScrollTarget(undefined);
-                  const selectedTimeIsAvailable = customTimeSlots.some((slot) =>
-                    slot.time === selectedTime,
-                  );
-                  if (mode === 'custom' && !selectedTimeIsAvailable) {
-                    const firstFutureSlot = customTimeSlots[0];
-                    if (firstFutureSlot) setSelectedTime(firstFutureSlot.time);
-                  }
-                }}
-                onSelectHour={(time) => {
-                  setSelectedTime(time);
-                  const uv = getUvForecastAtTime(forecast.hours, time);
-                  setScrollTarget(uv ? { time: uv.periodEnd } : undefined);
-                }}
-                selectedTime={selectedCustomTime}
                 timezone={forecast.timezone}
+                daylight={forecast.daylight}
+                sunTime={timeMode === 'now'
+                  ? currentTime / 1000
+                  : selectedCustomTime ?? (selectedHour?.time ?? currentTime / 1000) + 1800}
+                currentTime={currentTime}
+                initialScrollHours={INITIAL_SCROLL_HOURS}
+                showFullOutlook
+                useHourlyForecast
+                selectedHourTime={timeMode === 'now' ? currentUvSourceHour?.time : customUvForecast?.periodEnd}
+                scrollTarget={scrollTarget}
+                selectableHourTimes={selectableHourTimes}
+                selectionHint="Show the hourly UV average for this interval in Custom time"
+                onSelectHour={(time) => {
+                  const customTime = chartTimeSelections.get(time);
+                  if (customTime === undefined) return;
+                  setSelectedTime(customTime);
+                  setTimeMode('custom');
+                  setScrollTarget({ time });
+                }}
               />
-              <View style={[styles.selectorDivider, timeMode === 'now' && styles.nowSelectorDivider]} />
             </>
           )}
-          {hourlyGuidance && selectedHour && (
-            <HourlyUvGuidance
-              guidance={hourlyGuidance}
-              estimateTime={forecast.currentConditionsTime}
-              forecastHourTime={timeMode === 'now' ? selectedHour.time : selectedCustomTime ?? selectedHour.time}
-              isCurrent={timeMode === 'now'}
-              uvPeriod={customUvForecast ? { start: customUvForecast.periodStart, end: customUvForecast.periodEnd } : undefined}
-              timezone={forecast.timezone}
-              currentAirQuality={{ ...currentAirQuality, selectedPoint: { latitude, longitude } }}
-              currentWeather={timeMode === 'now' ? {
-                temperature: selectedHour.temperature,
-                cloudCover: selectedHour.cloudCover,
-                windSpeed: selectedHour.windSpeed,
-                windGust: forecast.currentWindGust ?? null,
-                precipitation: forecast.currentPrecipitation,
-                precipitationInterval: forecast.currentPrecipitationInterval,
-                precipitationTime: forecast.currentPrecipitationTime,
-                timezone: forecast.timezone,
-              } : undefined}
-              forecastWeather={timeMode === 'custom' && selectedCustomTime !== null ? {
-                time: selectedHour.time,
-                temperature: selectedHour.temperature,
-                cloudCover: selectedHour.hourlyCloudCover ?? selectedHour.cloudCover,
-                precipitationProbability: selectedHour.precipitationProbability,
-                precipitation: selectedHour.precipitation,
-                windSpeed: selectedHour.windSpeed,
-                windGust: selectedHour.windGust,
-                timezone: forecast.timezone,
-              } : undefined}
-            />
-          )}
-          {!hourlyGuidance && <Text style={styles.message}>UV estimate unavailable.</Text>}
-          <Text style={styles.heading}><Text style={{ color: uiColors.accent }}>UV</Text> &amp; weather by hour</Text>
-          <HourlyUvBarChart
-            latitude={latitude}
-            longitude={longitude}
-            hours={forecast.hours}
-            timezone={forecast.timezone}
-            daylight={forecast.daylight}
-            sunTime={timeMode === 'now'
-              ? currentTime / 1000
-              : selectedCustomTime ?? (selectedHour?.time ?? currentTime / 1000) + 1800}
-            currentTime={currentTime}
-            initialScrollHours={INITIAL_SCROLL_HOURS}
-            showFullOutlook
-            useHourlyForecast
-            selectedHourTime={timeMode === 'now' ? currentUvSourceHour?.time : customUvForecast?.periodEnd}
-            scrollTarget={scrollTarget}
-            selectableHourTimes={selectableHourTimes}
-            selectionHint="Show the hourly UV average for this interval in Custom time"
-            onSelectHour={(time) => {
-              const customTime = chartTimeSelections.get(time);
-              if (customTime === undefined) return;
-              setSelectedTime(customTime);
-              setTimeMode('custom');
-              setScrollTarget({ time });
-            }}
-          />
           <SourceAttribution label="Forecast data by Open-Meteo" url="https://open-meteo.com/" />
         </>
       )}
