@@ -1,4 +1,11 @@
 import type { LocationCoordinates } from '../../domain/location/locationTypes';
+import { fetchForecastJson } from '../forecast/fetchForecastJson';
+
+type OpenMeteoForecastMetadataResponse = {
+  timezone?: unknown;
+  latitude?: unknown;
+  longitude?: unknown;
+};
 
 export type LocationForecastMetadata = {
   timeZone: string;
@@ -17,11 +24,11 @@ export async function getLocationTimeZone(
     timezone: 'auto',
     forecast_days: '1',
   });
-  const response = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`, { signal });
-  if (!response.ok) throw new Error('The location time zone is unavailable.');
-
-  const data = await response.json();
-  if (typeof data?.timezone !== 'string' || !data.timezone) {
+  const data = await fetchForecastJson<OpenMeteoForecastMetadataResponse>(
+    `https://api.open-meteo.com/v1/forecast?${params}`,
+    signal,
+  );
+  if (typeof data.timezone !== 'string' || !data.timezone) {
     throw new Error('The location time zone is unavailable.');
   }
 

@@ -18,7 +18,7 @@ export function ChoiceOption({ active, label, onPress, showDivider = false }: Pr
       style={({ pressed }) => [styles.option, showDivider && styles.optionDivider, pressed && styles.pressed]}
     >
       <Text style={[styles.label, active && styles.activeLabel]}>{label}</Text>
-      {active && <Text style={styles.selectionMark}>×</Text>}
+      {active && <Text style={styles.selectionMark}>✓</Text>}
     </Pressable>
   );
 }
