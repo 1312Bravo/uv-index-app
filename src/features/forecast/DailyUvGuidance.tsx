@@ -57,7 +57,7 @@ export function DailyUvGuidance({ guidance, range }: { guidance: Guidance; range
 const styles = StyleSheet.create({
   section: { alignSelf: 'center', borderTopColor: uiColors.line, borderTopWidth: 1, marginTop: 22, maxWidth: 600, paddingTop: 18, width: '100%' },
   heading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', marginBottom: 3, textAlign: 'center' },
-  scope: { color: uiColors.muted, fontSize: 12, fontStyle: 'italic', lineHeight: 17, marginBottom: 10, textAlign: 'center' },
+  scope: { color: uiColors.muted, fontSize: 12, lineHeight: 17, marginBottom: 10, textAlign: 'center' },
   subheading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', lineHeight: 19, marginBottom: 2, marginTop: 20, textAlign: 'center' },
   accent: { color: uiColors.accent },
   unavailable: { color: uiColors.muted, fontSize: 12, marginTop: 18, textAlign: 'center' },
