@@ -2,6 +2,9 @@
 
 Use this page as the central place to find the links shared with testers.
 
+The Plan an Outing heading now uses the same capitalization as Daily UV Summary. UV guidance and location messages use plain punctuation instead of decorative separators. This was published on 4 December 2026 from source commit `e52b9a1`, including the heading fix from `9a6b9aa`. The web deployment is `z8rof4ab9o`. Android preview update group
+`3baf65c5-8dbf-4ea8-ac3b-e13e6ca1196f` uses runtime `1.0.0`.
+
 The hourly UV charts now state that each value covers the hour ending at its
 label. Screen readers announce that preceding-hour period too. This was
 published on 30 November 2026 from source commit `b0f4bf8`. The web deployment
@@ -23,7 +26,7 @@ on 4 December 2026 from source commit `7ab2ea6`. The web deployment is
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--5cw0zadq0t.expo.app>
+- Latest deployment: <https://uvscout--z8rof4ab9o.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
@@ -122,7 +125,9 @@ then-current app and icon background (`#F5F2EC`).
 - Latest APK build (version code 4): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/8ade2912-0fe2-421d-b60a-2c0258cc7c02>
 - APK download: <https://expo.dev/artifacts/eas/jZv6HjuB206_cUWAjKFB5-HNcC15xx8DmCxtvDeYygc.apk>
 - Light-background icon build (version code 3): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/0d8ab723-1fed-4f1f-a378-e09dbff59f2a>
-- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/41c4e290-7af3-4908-816f-ea3ccf64c720>
+- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/3baf65c5-8dbf-4ea8-ac3b-e13e6ca1196f>
+
+The 4 December 2026 `preview` OTA update cleans up user-facing UV guidance and location punctuation, and aligns the Plan an Outing heading capitalization. It was published from source commit `e52b9a1` with runtime `1.0.0`. Update group `3baf65c5-8dbf-4ea8-ac3b-e13e6ca1196f` uses channel `preview`.
 
 The 30 November 2026 `preview` OTA update replaces custom-time UV interpolation
 with the containing hourly mean and shows its period. It was published from
