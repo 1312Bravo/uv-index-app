@@ -190,7 +190,7 @@ export function OutingForecast({
       )}
       {forecast && summary && (
         <>
-          <Text style={styles.sectionLabel}><Text style={styles.uvAccent}>UV</Text> summary</Text>
+          <Text style={styles.sectionLabel}><Text style={styles.uvAccent}>UV</Text> Summary</Text>
           <OutingUvSummary summary={summary} />
           <View style={styles.uvSummaryDivider} />
           <OutingUvTimeline
