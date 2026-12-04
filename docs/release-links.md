@@ -13,11 +13,13 @@ across Now, Custom time, and Plan an Outing were published on 3 December 2026
 from source commit `8de5e2d`. The web deployment is `0svbzgethb`. Android
 preview update group `d07c7a3f-c595-4465-aec9-3392bbbd42dd` uses runtime
 `1.0.0`.
+
 The location time-zone request now uses the shared 12-second timeout and
 cancellation, and selected options use a checkmark. These fixes were published
 on 4 December 2026 from source commit `7ab2ea6`. The web deployment is
 `5cw0zadq0t`. Android preview update group
 `66ee518d-9409-4907-8c5c-4092cefdeb92` uses runtime `1.0.0`.
+
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
