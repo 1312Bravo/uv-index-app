@@ -2,6 +2,13 @@
 
 Use this page as the central place to find the links shared with testers.
 
+The Daily guidance range subtitle now uses normal, non-italic text. Published
+on 4 December 2026 from source commit `538d399`, with web deployment
+`xz1gorc5mn` and Android preview update group
+`99a4cc0c-154e-44f6-8c24-e5811897114b`, runtime `1.0.0`. After reassigning
+the production alias, the public site was verified to serve the new web
+bundle with HTTP 200.
+
 UV Outlook and Plan an Outing now share one weather/UV forecast. Background
 refreshes keep the last successful snapshot visible and show a retry notice
 after failure. Daily UV guidance shows a centered subtitle for the full day
@@ -34,7 +41,7 @@ on 4 December 2026 from source commit `7ab2ea6`. The web deployment is
 ## Web app
 
 - Public production app: <https://uvscout.expo.app>
-- Latest deployment: <https://uvscout--ufjx62ndoz.expo.app>
+- Latest deployment: <https://uvscout--xz1gorc5mn.expo.app>
 - EAS Hosting deployments: <https://expo.dev/projects/16af89d2-ff27-4f27-9586-517473700c63/hosting/deployments>
 
 The production URL is the stable link to share with anyone. See
@@ -133,7 +140,7 @@ then-current app and icon background (`#F5F2EC`).
 - Latest APK build (version code 4): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/8ade2912-0fe2-421d-b60a-2c0258cc7c02>
 - APK download: <https://expo.dev/artifacts/eas/jZv6HjuB206_cUWAjKFB5-HNcC15xx8DmCxtvDeYygc.apk>
 - Light-background icon build (version code 3): <https://expo.dev/accounts/bravogroup/projects/uvscout/builds/0d8ab723-1fed-4f1f-a378-e09dbff59f2a>
-- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/3c953c9b-a7a3-4b0c-8c4f-5128d06eeb8f>
+- Latest Android update: <https://expo.dev/accounts/bravogroup/projects/uvscout/updates/99a4cc0c-154e-44f6-8c24-e5811897114b>
 
 The 4 December 2026 `preview` OTA update cleans up user-facing UV guidance and location punctuation, and aligns the Plan an Outing heading capitalization. It was published from source commit `e52b9a1` with runtime `1.0.0`. Update group `3baf65c5-8dbf-4ea8-ac3b-e13e6ca1196f` uses channel `preview`.
 
