@@ -1,12 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
 import { Almendra_400Regular } from '@expo-google-fonts/almendra';
 import { Fruktur_400Regular, useFonts } from '@expo-google-fonts/fruktur';
-import { useCallback, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import type { SelectedLocation } from '../domain/location/locationTypes';
 import { getLocationCoordinates } from '../domain/location/getLocationCoordinates';
 import type { TimePlan } from '../domain/outing/timePlan';
+import { useHourlyForecast } from '../features/forecast/useHourlyForecast';
 import { HourlyUvChart } from '../features/forecast/HourlyUvChart';
 import { InfoScreen } from '../features/info/InfoScreen';
 import { LocationPicker } from '../features/location/LocationPicker';
@@ -53,6 +54,12 @@ export function UvScoutApp() {
     unavailable: timeZoneUnavailable,
     updateFromForecast: updateLocationTimeZone,
   } = useLocationTimeZone(latitude, longitude);
+
+  const forecastState = useHourlyForecast(latitude, longitude);
+  const forecast = forecastState.forecast;
+  useEffect(() => {
+    if (forecast) updateLocationTimeZone(forecast.timezone, forecast.forecastPoint);
+  }, [forecast, updateLocationTimeZone]);
 
   function handleOutingChartHour(time: number, isCurrentHour: boolean) {
     if (!pendingChartStart) {
@@ -149,7 +156,7 @@ export function UvScoutApp() {
             key={`${latitude},${longitude}`}
             latitude={latitude}
             longitude={longitude}
-            onTimezoneChange={updateLocationTimeZone}
+            forecastState={forecastState}
           />
         )}
         <View style={page === 'plan' ? undefined : styles.hidden}>
@@ -166,7 +173,7 @@ export function UvScoutApp() {
               <OutingForecast
                 latitude={latitude}
                 longitude={longitude}
-                onTimezoneChange={updateLocationTimeZone}
+                forecastState={forecastState}
                 plan={timePlan}
                 pendingChartStart={pendingChartStart}
                 onChartHourSelect={handleOutingChartHour}

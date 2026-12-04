@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { summarizeOutingAirQuality } from '../../domain/airQuality/summarizeOutingAirQuality';
@@ -7,11 +7,10 @@ import { getOutingUvBrief } from '../../domain/guidance/getOutingUvBrief';
 import { summarizeOutingForecast } from '../../domain/outing/calculateOutingForecast';
 import { HourlyUvBarChart } from '../forecast/HourlyUvBarChart';
 import { ForecastError } from '../forecast/ForecastError';
-import { useHourlyForecast } from '../forecast/useHourlyForecast';
+import type { HourlyForecastState } from '../forecast/useHourlyForecast';
 import { useHourlyAirQualityForecast } from '../airQuality/useHourlyAirQualityForecast';
 import type { TimePlan } from '../../domain/outing/timePlan';
 import type { HourlyForecast } from '../../domain/forecast/forecastTypes';
-import type { LocationCoordinates } from '../../domain/location/locationTypes';
 import { SourceAttribution } from '../../ui/SourceAttribution';
 import { uiColors, uiType } from '../../ui/visualStyle';
 import { OutingUvTimeline } from './OutingUvTimeline';
@@ -26,7 +25,7 @@ type PendingChartStart = {
 type Props = {
   latitude: number;
   longitude: number;
-  onTimezoneChange: (timeZone: string, forecastPoint: LocationCoordinates | null) => void;
+  forecastState: HourlyForecastState;
   plan: TimePlan;
   pendingChartStart: PendingChartStart | null;
   onChartHourSelect: (time: number, isCurrentHour: boolean) => void;
@@ -127,30 +126,13 @@ function ContextNote({ item, centeredBlock = false }: {
 }
 
 export function OutingForecast({
-  latitude, longitude, onTimezoneChange, plan, pendingChartStart, onChartHourSelect,
+  latitude, longitude, forecastState, plan, pendingChartStart, onChartHourSelect,
 }: Props) {
   const { width } = useWindowDimensions();
   const isWideWeb = Platform.OS === 'web' && width >= 760;
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
-  const refreshSlot = Math.floor(currentTime / (15 * 60_000));
+  const { forecast, error, loading, retry, currentTime } = forecastState;
   const airQualityRefreshSlot = Math.floor(currentTime / (60 * 60_000));
-  const { forecast, error, loading, retry } = useHourlyForecast(
-    latitude,
-    longitude,
-    'Could not load the forecast for this outing.',
-    refreshSlot,
-  );
   const airQualityForecast = useHourlyAirQualityForecast(latitude, longitude, airQualityRefreshSlot);
-
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!forecast) return;
-    onTimezoneChange(forecast.timezone, forecast.forecastPoint);
-  }, [forecast, onTimezoneChange]);
 
   const summary = forecast ? summarizeOutingForecast(forecast, plan.start, plan.end) : null;
   const airQualitySummary = airQualityForecast.hours
@@ -181,7 +163,7 @@ export function OutingForecast({
           ? formatDateTimeRange(plan.start.getTime() / 1000, plan.end.getTime() / 1000, forecast.timezone)
           : 'Loading selected hours'}
       </Text>
-      {loading && <ActivityIndicator color={uiColors.accent} style={styles.loading} />}
+      {loading && !forecast && <ActivityIndicator color={uiColors.accent} style={styles.loading} />}
       {error && <ForecastError message={error} onRetry={retry} />}
       {forecast && !summary && !loading && (
         <Text style={styles.message}>

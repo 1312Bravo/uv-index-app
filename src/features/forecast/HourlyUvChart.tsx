@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { getUvForecastAtTime } from '../../domain/forecast/getUvForecastAtTime';
@@ -10,34 +10,26 @@ import { HourlyUvGuidance } from './HourlyUvGuidance';
 import { OutlookTimeSelector, type DailySummaryRange, type OutlookTimeMode } from './OutlookTimeSelector';
 import { DailyUvOutlook } from './DailyUvOutlook';
 import { getForecastHourForTime, getOutlookTimeSlots } from './getOutlookTimeSlots';
-import { useHourlyForecast } from './useHourlyForecast';
+import type { HourlyForecastState } from './useHourlyForecast';
 import { HourlyUvBarChart } from './HourlyUvBarChart';
-import type { LocationCoordinates } from '../../domain/location/locationTypes';
 import { useCurrentAirQuality } from '../airQuality/useCurrentAirQuality';
 
 type Props = {
   latitude: number;
   longitude: number;
-  onTimezoneChange: (timeZone: string, forecastPoint: LocationCoordinates | null) => void;
+  forecastState: HourlyForecastState;
 };
 
 const INITIAL_SCROLL_HOURS = 2;
 
-export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) {
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
+export function HourlyUvChart({ latitude, longitude, forecastState }: Props) {
+  const { forecast, error, loading, retry, currentTime } = forecastState;
   const [timeMode, setTimeMode] = useState<OutlookTimeMode>('now');
   const [dailyDayOffset, setDailyDayOffset] = useState<0 | 1>(0);
   const [dailySummaryRange, setDailySummaryRange] = useState<DailySummaryRange>('remaining-day');
   const [selectedTime, setSelectedTime] = useState<number | null>(null);
   const [scrollTarget, setScrollTarget] = useState<{ time: number } | undefined>();
-  const refreshSlot = Math.floor(currentTime / (15 * 60_000));
   const airQualityRefreshSlot = Math.floor(currentTime / (60 * 60_000));
-  const { forecast, error, loading, retry } = useHourlyForecast(
-    latitude,
-    longitude,
-    'Could not load the UV forecast. Try another location or try again later.',
-    refreshSlot,
-  );
   const currentAirQuality = useCurrentAirQuality(latitude, longitude, airQualityRefreshSlot);
   const currentHour = forecast?.hours.find((hour) => hour.period === 'now');
   const currentUvSourceHour = forecast?.hours.find((hour) => hour.time * 1000 > currentTime);
@@ -74,19 +66,10 @@ export function HourlyUvChart({ latitude, longitude, onTimezoneChange }: Props) 
       timeMode === 'now' ? selectedHour.cloudCover : selectedHour.hourlyCloudCover ?? selectedHour.cloudCover,
     )
     : null;
-  useEffect(() => {
-    const timer = setInterval(() => setCurrentTime(Date.now()), 60_000);
-    return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    if (!forecast) return;
-    onTimezoneChange(forecast.timezone, forecast.forecastPoint);
-  }, [forecast, onTimezoneChange]);
 
   return (
     <View style={styles.section}>
-      {loading && <ActivityIndicator color={uiColors.accent} style={styles.loading} />}
+      {loading && !forecast && <ActivityIndicator color={uiColors.accent} style={styles.loading} />}
       {error && <ForecastError message={error} onRetry={retry} />}
       {forecast && (
         <>

@@ -25,13 +25,14 @@ type Props = {
 };
 
 export function DailyUvOutlook({ forecast, dayOffset, summaryRange, onSelectSummaryRange, latitude, longitude, now, selectableTimes, onSelectHour }: Props) {
+  const effectiveRange = dayOffset === 0 ? summaryRange : 'full-day';
   const daily = getDailyUvForecast(forecast.hours, now, forecast.timezone, dayOffset);
   const daylightEvents = forecast.daylight.find(({ date }) => date === daily.date);
   const uvGroupsSummary = getDailyUvGroups(
-    daily, forecast.daylight, dayOffset === 0 ? summaryRange : 'full-day', now,
+    daily, forecast.daylight, effectiveRange, now,
   );
   const guidance = getDailyUvGuidance(
-    daily, daylightEvents, dayOffset === 0 ? summaryRange : 'full-day', now, forecast.timezone, forecast.hours,
+    daily, daylightEvents, effectiveRange, now, forecast.timezone, forecast.hours,
   );
   // UV labels are interval endpoints, so include the following midnight sample
   // and exclude the preceding day's UV mean at the starting midnight.
@@ -55,10 +56,10 @@ export function DailyUvOutlook({ forecast, dayOffset, summaryRange, onSelectSumm
         summary={uvGroupsSummary}
         timezone={forecast.timezone}
         daylightEvents={daylightEvents}
-        range={dayOffset === 0 ? summaryRange : 'full-day'}
+        range={effectiveRange}
         onSelectRange={dayOffset === 0 ? onSelectSummaryRange : undefined}
       />
-      <DailyUvGuidance guidance={guidance} />
+      <DailyUvGuidance guidance={guidance} range={effectiveRange} />
       <View style={styles.chartSection}>
         <Text style={styles.heading}><Text style={styles.accent}>UV</Text> &amp; weather by hour</Text>
         <Text style={styles.date}>{new Intl.DateTimeFormat('en', {

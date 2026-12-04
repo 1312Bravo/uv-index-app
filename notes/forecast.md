@@ -180,3 +180,20 @@ as previously agreed. This supersedes older notes requiring a boundary comment.
   Info mapping) overlap with UVI 3+, clarify that cloud cover does not replace
   the UVI forecast. Temperature and precipitation remain context, not UV
   modifiers. See the [active UV guidance](active-uv-guidance.md).
+
+## Shared forecast and background refresh (4 December 2026)
+
+UV Outlook and Plan an Outing receive one in-memory forecast state owned by
+UvScoutApp. Tab navigation does not fetch another weather/UV snapshot. The
+shared clock triggers the existing 15-minute refresh cycle and checks the clock
+when the native app returns to the foreground. Air-quality requests remain
+separate.
+
+During a refresh for the same coordinates, keep the last successful forecast
+visible. After both request attempts fail, retain that snapshot and show a
+refresh-failure notice with Try again. Initial loading still has a spinner and
+an initial failure does not claim older data exists. Changing coordinates masks
+the old snapshot immediately and cancels its request; late responses cannot
+replace the new location's data. Reclassify past/current/future hourly markers
+as the clock advances even if refreshing fails. Retention lasts only for the
+current app session, with no persistent offline cache or retrieval-time label.

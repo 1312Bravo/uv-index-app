@@ -63,9 +63,13 @@ PLAN.md                       Product scope, progress, open decisions
 
 ## How the parts connect
 
-`UvScoutApp` passes the chosen coordinates and time plan to the feature components.
-The `useHourlyForecast` hook calls the forecast service and manages loading and
-error state. The service parses the provider response into `HourlyForecast`.
+`UvScoutApp` owns one `useHourlyForecast` instance and passes its forecast state
+to both UV Outlook and Plan an Outing alongside their coordinates and time plan.
+The hook owns the shared clock, 15-minute refresh, cancellation, and retry state.
+It retains same-location data during refresh and after a refresh failure, but
+masks old-location data immediately when coordinates change. Consumers show
+initial loading only when no snapshot exists, plus shared failure/retry feedback.
+The service parses the provider response into `HourlyForecast`.
 `OutingForecast` passes that data and the selected time window to
 `summarizeOutingForecast`, then renders the returned result.
 Its `hours` field contains UV intervals with `time` at the interval start and

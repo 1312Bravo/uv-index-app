@@ -26,6 +26,8 @@
     "daylightUnavailable": "Daylight timing is unavailable, so lower-UV daylight suggestions cannot be calculated. Use the hourly forecast for UV information."
   },
   "briefLabels": {
+    "fullDayScope": "For the full day",
+    "remainingDayScope": "For the rest of today",
     "peak": "Peak UV",
     "lower": "Lower-UV daylight options",
     "lowest": "Lowest-UV daylight options",

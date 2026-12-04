@@ -77,3 +77,9 @@ bold title, compact text, and optional explanation. Edit briefLabels and
 briefMessages for this wording. Keep qualifiers and conditional advice intact
 when shortening messages. The complete narrative/action fields are retained,
 and rules remain shared with Plan an Outing.
+
+The Daily guidance heading has a centered, muted 12 px italic subtitle:
+For the full day or For the rest of today. It follows the same effective range
+as the summary and guidance calculations; Tomorrow always uses Full day.
+Editable text lives in dailyUvGuidance.json briefLabels (fullDayScope and
+remainingDayScope), which are validated with the other guidance labels.

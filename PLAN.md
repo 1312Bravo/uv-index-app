@@ -692,3 +692,11 @@ inside UV Summary and changes only the four summary groups.
 
 - [x] Use compact labeled UV guidance in Now, Custom time, Daily, and Plan an
   Outing. Retain the full advice meaning, explanations, timing, and coverage.
+
+- [x] Share one weather/UV forecast between UV Outlook and Plan an Outing.
+  Keep same-location results visible during background refresh and after a
+  refresh failure, with retry feedback. Clear old-location values immediately.
+  No retrieval-time label or alternative-outing suggestions in this change.
+
+- [x] Add a subtle centered subtitle under Daily UV guidance that states whether
+  the advice covers the full day or the rest of today. Tomorrow uses full day.

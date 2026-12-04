@@ -1,7 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2023", "DOM"],
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "strict": true,
@@ -33,6 +36,7 @@
     "src/services/forecast/fetchForecastJson.ts",
     "src/services/forecast/getHourlyForecast.ts",
     "src/services/airQuality/getCurrentAirQuality.ts",
-    "src/services/airQuality/getHourlyAirQualityForecast.ts"
+    "src/services/airQuality/getHourlyAirQualityForecast.ts",
+    "src/features/forecast/useHourlyForecast.ts"
   ]
 }

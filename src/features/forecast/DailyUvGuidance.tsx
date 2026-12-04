@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import type { DailyUvRange } from '../../domain/forecast/getDailyUvGroups';
 import type { DailyUvGuidance as Guidance } from '../../domain/guidance/getDailyUvGuidance';
 import definitions from '../../domain/guidance/dailyUvGuidance.json';
 import { uiColors } from '../../ui/visualStyle';
@@ -26,7 +27,7 @@ function GuidanceItem({ item }: { item: Item }) {
   ))}</>;
 }
 
-export function DailyUvGuidance({ guidance }: { guidance: Guidance }) {
+export function DailyUvGuidance({ guidance, range }: { guidance: Guidance; range: DailyUvRange }) {
   const available = guidance.status === 'available';
   const breakdown = guidance.items.filter(({ key }) => key === 'pattern' || key === 'peak');
   const protection = guidance.items.filter(({ key }) => key !== 'pattern' && key !== 'peak');
@@ -34,6 +35,9 @@ export function DailyUvGuidance({ guidance }: { guidance: Guidance }) {
   return (
     <View style={styles.section}>
       <Text style={styles.heading}><Text style={styles.accent}>UV</Text> guidance</Text>
+      <Text style={styles.scope}>
+        {range === 'remaining-day' ? definitions.briefLabels.remainingDayScope : definitions.briefLabels.fullDayScope}
+      </Text>
       {guidance.incomplete && <Text style={styles.note}>{definitions.messages.partial}</Text>}
       {available ? guidance.openingBullets.map(({ title, text, explanation }, index) => (
         <Bullet key={index} title={title} text={text} details={explanation ? [explanation] : []} />
@@ -52,7 +56,8 @@ export function DailyUvGuidance({ guidance }: { guidance: Guidance }) {
 
 const styles = StyleSheet.create({
   section: { alignSelf: 'center', borderTopColor: uiColors.line, borderTopWidth: 1, marginTop: 22, maxWidth: 600, paddingTop: 18, width: '100%' },
-  heading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', marginBottom: 10, textAlign: 'center' },
+  heading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', marginBottom: 3, textAlign: 'center' },
+  scope: { color: uiColors.muted, fontSize: 12, fontStyle: 'italic', lineHeight: 17, marginBottom: 10, textAlign: 'center' },
   subheading: { color: uiColors.ink, fontSize: 14, fontWeight: '600', lineHeight: 19, marginBottom: 2, marginTop: 20, textAlign: 'center' },
   accent: { color: uiColors.accent },
   unavailable: { color: uiColors.muted, fontSize: 12, marginTop: 18, textAlign: 'center' },
