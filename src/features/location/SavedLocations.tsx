@@ -248,7 +248,7 @@ export function SavedLocations({
           {locations.length === 0 && (
             <Text style={styles.empty}>
               {!isLoaded
-                ? 'Loading saved locations…'
+                ? 'Loading saved locations...'
                 : 'Saved locations will appear here.'}
             </Text>
           )}

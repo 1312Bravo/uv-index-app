@@ -164,7 +164,7 @@ export function LocationPicker({
 
       const servicesEnabled = await Location.hasServicesEnabledAsync();
       if (!servicesEnabled) {
-        reportUnavailable('Turn on your phone’s location services, or search for a place.');
+        reportUnavailable('Turn on your phone\'s location services, or search for a place.');
         return;
       }
 

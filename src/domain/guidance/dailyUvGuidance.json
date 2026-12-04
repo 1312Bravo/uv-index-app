@@ -20,7 +20,7 @@
     "variable": "UV varies between {minimumUv} and {peakUv}, with several rises and falls. Check the hourly chart for the changing pattern.",
     "flatChanges": "UV varies slightly from {startUv} at the start to {endUv} at the end of the covered daylight hours.",
     "peak": "The highest hourly UV is {peakUv} ({category}), during {periods}. {meaning}",
-    "partial": "Some daylight hours have no UV forecast. Timing suggestions and advice cover available hours only; gaps are not treated as low UV.",
+    "partial": "Some daylight hours have no UV forecast. Timing suggestions and advice cover only available hours. Gaps are not treated as low UV.",
     "noDaylight": "No daylight remains in this range.",
     "noForecast": "Daylight UV guidance is unavailable because this range has no valid UV forecast.",
     "daylightUnavailable": "Daylight timing is unavailable, so lower-UV daylight suggestions cannot be calculated. Use the hourly forecast for UV information."
@@ -38,21 +38,21 @@
     "peakPeriod": "Strongest UV"
   },
   "briefMessages": {
-    "peak": "{peakUv} · {category}",
-    "lower": "{periods} · UV below {threshold}",
-    "lowest": "{periods} · UV around {uv} · protection still needed",
-    "flexible": "UV below {threshold} across covered daylight hours · flexibility to choose when to head out",
-    "noLower": "UV {threshold}+ across covered daylight hours · plan protection and shade, especially during the strongest hours",
-    "noUseful": "No lower-UV daylight window of {minutes}+ minutes in this range · check the hourly chart to plan around the strongest hours",
-    "protection": "{periods} · UV {threshold}+",
-    "change": "{periods} · hourly UV {startUv} → {endUv}",
+    "peak": "{peakUv}, {category}.",
+    "lower": "{periods}, with UV below {threshold}.",
+    "lowest": "UV is around {uv} during {periods}. Protection is still needed.",
+    "flexible": "UV stays below {threshold} across covered daylight hours. Choose a convenient time to head out.",
+    "noLower": "UV stays at {threshold}+ across covered daylight hours. Plan protection and shade, especially during the strongest hours.",
+    "noUseful": "No lower-UV daylight window lasts at least {minutes} minutes in this range. Check the hourly chart to plan around the strongest hours.",
+    "protection": "During {periods}, UV reaches {threshold}+.",
+    "change": "Hourly UV changes from {startUv} to {endUv} during {periods}.",
     "steady": "Around {uv} across covered daylight hours",
-    "variable": "Hourly UV {minimumUv}–{peakUv} · several rises and falls · check the hourly chart",
-    "smallChanges": "Hourly UV {startUv} → {endUv} · small changes across covered daylight hours",
-    "peakPeriod": "{periods} · hourly UV {peakUv}, {category}",
-    "sunscreen": "Before the first UV 3+ period at {start} · broad-spectrum SPF 30+ · apply generously to uncovered skin",
-    "clothing": "{periods} · cover exposed skin, wear a broad-brimmed hat and UV-protective sunglasses, and seek shade",
-    "extra": "{periods} · UV {threshold}+ · limit direct sun and prioritize shade. Keep the other protection steps in place.",
-    "reapply": "Follow the product label · at least every 2 hours · sooner after swimming, sweating, or towel drying"
+    "variable": "Hourly UV ranges from {minimumUv} to {peakUv}, with several rises and falls. Check the hourly chart.",
+    "smallChanges": "Hourly UV changes slightly from {startUv} to {endUv} across covered daylight hours.",
+    "peakPeriod": "During {periods}, hourly UV peaks at {peakUv} ({category}).",
+    "sunscreen": "Before UV first reaches 3 at {start}, apply broad-spectrum SPF 30+ generously to uncovered skin.",
+    "clothing": "During {periods}, cover exposed skin, wear a broad-brimmed hat and UV-protective sunglasses, and seek shade.",
+    "extra": "During {periods}, UV reaches {threshold}+. Keep the other protection steps in place while you limit direct sun and prioritize shade.",
+    "reapply": "If using sunscreen, follow the product label. Reapply at least every 2 hours and sooner after swimming, sweating, or towel drying."
   }
 }

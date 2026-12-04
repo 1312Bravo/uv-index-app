@@ -17,7 +17,7 @@ export function DailyUvSummary({ summary, timezone, daylightEvents, range, onSel
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: timezone,
   });
   const clockTime = (time: number | null | undefined) => time == null
-    ? '—'
+    ? '-'
     : clock.format(new Date(time * 1000));
   const solarRow = daylightEvents ? (
     <View style={styles.solarGrid}>
@@ -76,7 +76,7 @@ export function DailyUvSummary({ summary, timezone, daylightEvents, range, onSel
 
   const timeRanges = (ranges: UvSummary['groups'][number]['timeRanges']) => ranges
     .map(({ start, end }) => `${clock.format(new Date(start * 1000))}–${clock.format(new Date(end * 1000))}`)
-    .join(' · ');
+    .join(', ');
   const coverageIsIncomplete = summary.coveredHours + 1 / 60 < summary.daylightHours;
 
   return (
